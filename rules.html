@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NETDIVE v1.0 — Full 4-Class Playtest (BruteForce · Spoofer · Sysadmin · Sniper)</title>
+<style>
+  :root{
+    --ink:#1a1a1a; --muted:#666; --line:#bbb; --line2:#222;
+    --red:#1a1a1a; --orange:#1a1a1a; --green:#1a1a1a; --blue:#1a1a1a; --yellow:#1a1a1a; --purple:#1a1a1a;
+  }
+  *{box-sizing:border-box;}
+  body{font-family:"Segoe UI",Helvetica,Arial,sans-serif;color:var(--ink);margin:0;background:#f0f0f0;font-size:11px;line-height:1.35;}
+  .page{background:#fff;width:8.5in;min-height:11in;margin:14px auto;padding:0.45in;page-break-after:always;box-shadow:0 1px 6px rgba(0,0,0,.2);}
+  h1{font-size:22px;margin:0 0 2px;letter-spacing:.5px;}
+  h2{font-size:15px;margin:14px 0 6px;border-bottom:2px solid var(--line2);padding-bottom:2px;}
+  h3{font-size:12px;margin:8px 0 3px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);}
+  .sub{color:var(--muted);font-size:11px;margin:0 0 8px;}
+  p{margin:5px 0;} ul{margin:4px 0 8px;padding-left:18px;} li{margin:2px 0;} ol{margin:4px 0 8px;padding-left:18px;}
+  table{border-collapse:collapse;width:100%;margin:5px 0;}
+  th,td{border:1px solid var(--line);padding:3px 5px;text-align:left;vertical-align:top;}
+  th{background:#efefef;font-size:10px;text-transform:uppercase;letter-spacing:.3px;}
+  .red{color:var(--red)} .orange{color:var(--orange)} .green{color:var(--green)}
+  .blue{color:var(--blue)} .yellow{color:var(--yellow)} .purple{color:var(--purple)}
+  .note{background:#fbf7e8;border:1px solid #e6d98f;padding:6px 9px;border-radius:5px;margin:8px 0;font-size:10.5px;}
+  .cardgrid{display:grid;grid-template-columns:1fr 1fr;gap:0.18in;}
+  .card{border:1.5px solid var(--line2);border-radius:7px;padding:7px 8px 8px;height:2.55in;display:flex;flex-direction:column;page-break-inside:avoid;}
+  .card .chd{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid var(--line);padding-bottom:3px;margin-bottom:4px;}
+  .card .skill{font-weight:800;font-size:12.5px;}
+  .card .lane{font-size:9px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);}
+  .card .cat{font-size:8.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;}
+  .tier{display:grid;grid-template-columns:16px 24px 1fr;gap:5px;align-items:start;padding:3px 0;border-bottom:1px dotted #ddd;font-size:10px;}
+  .tier:last-child{border-bottom:none;}
+  .tier .mk{width:14px;height:14px;border:1.4px solid var(--line2);border-radius:50%;margin-top:1px;}
+  .tier .lv{font-weight:800;}
+  .tier.cap .lv{color:var(--red);}
+  .flavor{font-size:8.5px;color:var(--muted);margin-top:auto;padding-top:4px;font-style:italic;}
+  .sheet-kit td:first-child{width:34px;text-align:center;font-size:11px;white-space:nowrap;padding-left:2px;padding-right:2px;}
+  .track{display:grid;grid-template-columns:90px repeat(5,1fr);gap:4px;align-items:center;margin:4px 0;font-size:10px;}
+  .track .lab{font-weight:700;}
+  .track .cell{border:1px solid var(--line);border-radius:4px;padding:3px 4px;text-align:center;min-height:34px;}
+  .track .cell .c{font-size:8.5px;color:var(--muted);}
+  .track .cell .v{font-weight:700;}
+  .mcard{border:2px solid var(--line2);border-radius:8px;padding:10px 12px;width:3.1in;display:inline-block;vertical-align:top;margin:6px 10px 6px 0;}
+  .mcard .mn{font-weight:800;font-size:14px;}
+  .mstat{display:flex;gap:14px;margin:6px 0;font-size:13px;font-weight:700;}
+  @page{ size:letter; margin:0.3in; }
+  @media print{
+    html,body{background:#fff;}
+    .page{box-shadow:none;margin:0;padding:0;width:auto;min-height:0;}
+    .page:last-child{page-break-after:auto;}
+  }
+</style>
+</head>
+<body>
+
+<!-- ===== PAGE 1: RULES ===== -->
+<div class="page">
+  <h1>NETDIVE — Full 4-Class Playtest <span style="font-size:13px;color:#888">v1.0</span></h1>
+  <p class="sub">All four classes fully built to L5 (BruteForce · Spoofer · Sysadmin · Sniper). <b>Always a 4-character party.</b> Supersedes the v0.9 2-class test pack. Numbers are strawman — we're stress-testing the full game across many plays (normal / weird / extreme builds) to find what breaks.</p>
+
+  <div class="note"><b>Monsters:</b> this pack ships with a 5-fight interim gauntlet (last page) so you can play TODAY. The full <b>60-ICE set</b> (12 each at L1–L5) is the next build phase.</div>
+
+  <h2>The core loop (validated)</h2>
+  <ul>
+    <li><b>Party = 4 characters.</b> Bag per character: 6 bit colors, start 2 of each (12). <b>For black-and-white printing each color shows a letter beside its dot — R</b>=red · <b>O</b>=orange · <b>G</b>=green · <b>B</b>=blue · <b>Y</b>=yellow · <b>P</b>=purple.</li>
+    <li><b>Each turn:</b> draw 3, take ONE action (activate one skill), then all 3 drawn bits deplete to discard.</li>
+    <li><b>Matching color</b> = 1 bit, the skill's listed trace. <b>Off-cast</b> (a skill whose color you didn't draw) = spend any <b>2 skill bits</b> whose color does NOT match the action + your trace this turn = 3, and <b>add a Lag bit to your bag</b>. (Status bits — Malware, Lag — can never pay a cost.)</li>
+    <li><b>Reboot</b> (whole turn): reshuffle discard into bag + delete 1 bit + <b>clear all Burnout</b>.</li>
+    <li><b>Burnout</b> (survival clock): +1 each <b>Recompile</b> (refilling an empty bag) and a lump at each <b>boss's end</b> (+2, +3, +4… per boss). Each = a bit on a skill in a <b>color you choose</b>, so that skill also needs <b>+1 of that color</b> (cover a color you didn't draw by off-casting = 2 bits + Lag + Trace 3). Spread across skills before stacking. <b>Persists all dive; only Reboot clears it.</b></li>
+    <li><b>Trace:</b> your turn's trace = the action you took. ICE hits the HIGHEST trace line; reduce the Attack by 1 per body on the line (players + Proxies), then everyone on the line takes the remainder.</li>
+    <li><b>Damage/Down:</b> Damage = Attack − your Firewall. At round start if Damage ≥ Health → Downed (no action but self-Recover ~4, no trace). No death.</li>
+    <li><b>Lockdown −1 each round.</b> A ICE's Lockdown hits 0 before it dies → you lose. Beat it → bounty + next fight.</li>
+  </ul>
+
+  <h2>Leveling (the system this pack tests)</h2>
+  <ul>
+    <li><b>3 categories</b> per class: 🔴R🟠O Health (+max HP) · 🟢G🔵B Defense (+Firewall) · 🟡Y🟣P Experience (+Cred bounty).</li>
+    <li><b>L1 = base kit</b> (on the sheet). Lane cards are the L2–L5 upgrades. Each category has <b>3 lane-pairs</b> (one lane per color, locked together) — choose <b>one pair</b>; both of that category's skills follow it.</li>
+    <li><b>To level a category</b> (start of any turn, mid-fight OK): pay its Cred cost, then take all three:
+      <ol>
+        <li>bump its <b>stat</b> one step,</li>
+        <li>add <b>+1 bit of your CHOICE</b> between its two colors,</li>
+        <li>advance the tier token on <b>both</b> of that category's skill cards.</li>
+      </ol>
+    </li>
+    <li><b>Pairs are mandatory — no mixing.</b> You pick one color-pair per category and are <b>locked to it</b>. You may <b>switch to a different pair only when you take the L4 upgrade</b> (still a full pair, same category) — you can never run one lane from one pair and one lane from another.</li>
+  </ul>
+
+  <h2>Cred & costs</h2>
+  <p style="font-size:10.5px"><b>Starting Cred:</b> each player begins the game with <b>2 Cred</b> to spend before the first fight — enough to take one Health/Defense level (or bank toward Experience). This gives you a build choice from turn one instead of waiting to earn it.</p>
+  <p style="font-size:10.5px">After that, Cred comes from your <b>Cred skills during fights</b> + a <b>bounty for beating a ICE</b>. Spend anytime at the start of your turn.</p>
+  <table>
+    <tr><th>Category</th><th>→ L2</th><th>→ L3</th><th>→ L4</th><th>→ L5</th><th>To L5</th></tr>
+    <tr><td><span class="red">Health</span> / <span class="blue">Defense</span></td><td>2</td><td>4</td><td>8</td><td>16</td><td><b>30</b></td></tr>
+    <tr><td><span class="yellow">Experience</span></td><td>3</td><td>6</td><td>12</td><td>24</td><td><b>45</b></td></tr>
+  </table>
+  <p style="font-size:10px;color:#666">Doubling wall: ~one L4 expected, a 2nd needs an Cred build, three L4s ≈ impossible, L5 ≈ mythic.</p>
+
+  <h2>Keywords</h2>
+  <p style="font-size:10px">Every keyword used on the cards — Trace, Lockdown, Damage, Heat, Flag, Malware, Lag, Proxy, Purge, Recycle, and the rest — is defined in the <b>Glossary on the next page</b>.</p>
+
+  <p style="font-size:9px;color:#999;margin-top:10px">Grab: ~24 bits in 6 colors · tier-marker tokens/pennies · counters for Damage/Lockdown/Cred. Cut the lane cards; keep each class's 18 in its own pile.</p>
+</div>
+
+<!-- ===== GLOSSARY ===== -->
+<div class="page">
+  <h1 style="font-size:19px">Glossary <span style="font-size:12px;color:#888">— every keyword on the cards</span></h1>
+  <p class="sub">Cards use short keywords to stay readable; here is exactly what each one means. If a card and this glossary ever seem to disagree, the glossary is correct.</p>
+
+  <h2>Reading a card — who an effect hits</h2>
+  <ul>
+    <li><b>Every effect names its target in brackets.</b> <b>[you]</b> = the acting player · <b>[ally]</b> = one chosen ally · <b>[each ally]</b> = every ally but you · <b>[all]</b> = every player including you · <b>[ICE]</b> = the ICE.</li>
+    <li><b>ICE timing.</b> <b>[ICE, next]</b> = only its next attack · <b>[ICE, round]</b> = this round · <b>[ICE, perm]</b> = the rest of the fight. Plain <b>[ICE]</b> (Heat, Flag) lasts as that status defines.</li>
+    <li><b>HACK vs Attack.</b> <b>HACK N</b> is the damage <i>you</i> deal (always to <b>[ICE]</b>); <b>Attack</b> is the <i>ICE's</i> damage stat — so <b>−1 Attack [ICE, next]</b> shrinks the ICE's next swing, while <b>+1 HACK [ally, next]</b> buffs an ally's next attack. A <b>+HACK [target, next]</b> bonus is spent <b>only on that target's next actual attack</b> — if they take a non-attack action (patch, defend, buff, Reboot, etc.) the bonus is <b>lost</b>, not saved. <b>+N HACK [each ally, next]</b> hands that bonus to <b>every ally but you</b> (Operator <b>Rally</b>).</li>
+  </ul>
+
+  <h2>Your turn &amp; Trace</h2>
+  <ul>
+    <li><b>Trace = threat.</b> An action's printed Trace reflects how much it threatens the ICE: <b>direct damage is loudest</b> (highest Trace), <b>heat / damage-over-time and helping allies are quieter</b>, and <b>defending only yourself is silent</b> (T0). That's why two actions of equal total damage can sit at different Trace — a melee nuke draws more heat than a ranged shot or a slow heat.</li>
+    <li><b>Trace (shown as T0–T5).</b> How exposed you are this turn — it equals the Trace number of the action you took. The ICE attacks the <b>highest Trace line</b> (everyone tied at the highest Trace). If <b>two or more players</b> share that line, <b>the hit is reduced by 1 for each body on it</b> (players + Proxies), and then <b>every player on the line takes the remaining damage</b> (your own Firewall still applies). <b>A lone player on the line gets no reduction — they take the full Attack.</b> <i>Example: Attack 7, three players on Trace 3 → 7 − 3 = 4, and each of those three takes 4. But one player alone on Trace 3 takes the full 7. Bunching softens each hit, but more bodies heat.</i> <i>Note: a <b>P</b> with a number (T3) means Trace; a lone <b>P</b> beside a bit dot means the color purple.</i></li>
+    <li><b>Set your Trace.</b> Some skills let you choose your Trace (0–5) instead of the printed number — go high to pull the hit onto your Firewall, or low to stay safe.</li>
+    <li><b>Bait.</b> Forces your Trace to the maximum, so the ICE attacks you.</li>
+    <li><b>👻 Ghost.</b> A token some skills (e.g. the Sniper's <b>Vanish</b>) grant you. Each Ghost token you hold is <b>−1 to your Trace every round (passive)</b> — dodge long enough and you slip toward untouchable. It's fragile: <b>all your Ghost is wiped the instant you</b> take damage, are <b>targeted at all</b> (even if your Firewall fully blocks the hit), or take a <b>loud action (base Trace 4 or 5)</b>. The −Trace still applies the round you break it (3 tokens + a T4 strike lands at T1 that round, then you're exposed). <b>Ambush</b> spends your whole stack on one big strike — always loud, so it consumes your cover. Ghost needs a louder teammate to hold the ICE's attention, and a party-wide / un-splittable attack blows it up.</li>
+    <li><b>Off-cast.</b> Activating a skill whose color you did NOT draw: instead of 1 matching bit, spend <b>any 2 skill bits</b> from your hand whose color does <b>not</b> match the action's color, and your Trace this turn becomes 3. Doing this <b>adds 1 Lag bit to your bag</b> — the strain of forcing a skill you weren't ready for. <b>Only skill bits</b> (the 6 real colors) can be spent on a cost; <b>status bits</b> (Malware, Lag) can never pay for an action.</li>
+  </ul>
+
+  <h2>Taking damage</h2>
+  <ul>
+    <li><b>Attack.</b> The ICE's damage number. It strikes the highest-Trace line: with <b>2+ players</b> on the line, reduce it by 1 per body (players + Proxies), then <b>every player on that line takes the remainder</b> (Firewall still applies). A <b>lone</b> player on the line takes the <b>full</b> Attack.</li>
+    <li><b>Un-splittable.</b> Some ICE attacks <b>ignore the line reduction</b> — Proxies and extra bodies do nothing. Each player on the targeted line takes the <b>full</b> hit (Firewall still applies). Late bosses use this so the party can't soften their way to zero.</li>
+    <li><b>Firewall.</b> Reduces every hit you take by this much (from your Defense track or a skill).</li>
+    <li><b>Damage.</b> The damage you carry. Damage = the ICE's Attack − your Firewall.</li>
+    <li><b>Down.</b> At the start of a round, if your Damage are equal to or above your Health, you are Downed: you cannot act except to Recover, and you have no Trace (the ICE ignores you). You never die.</li>
+    <li><b>🔥 Compromised.</b> A target is Compromised once it has lost <b>half or more</b> of its health — the half-dead mark. A <b>ICE</b> is Compromised when its current HP is at or below half its max HP; a <b>character</b> is Compromised when their Damage reach half their Health. Many skills read "— or [bigger effect] <b>if the ICE is Compromised</b>" (your damage ramps once you've worn it down) or "<b>if an ally is Compromised</b>" (you react to a hurt teammate). It's just a state the target enters from taking damage — there's no action to "apply" it. The GM tracker tags the ICE <b>🔥 BLOODIED</b> automatically at half HP, and shows 🔥 on a Compromised character.</li>
+    <li><b>Recover.</b> The action you take <b>only when Downed</b> (knocked out — Damage at or past your Health, i.e. health 0 or below). It restores <b>+4 health</b> to get you back up, needs no bit, and it <b>also grants a free Reboot</b> (Cull 1 bit + clear all Burnout) on the same action. You cannot Recover unless you are Downed.</li>
+    <li><b>Patch N.</b> Remove N Damage from the target (yourself or an ally).</li>
+    <li><b>+N Firewall (you / an ally / each ally) this round.</b> Raise that target's Firewall by N for the round, reducing every hit they take (see Firewall / Damage above). Written <b>[you, perm]</b> it is <b>permanent</b> — the Firewall sticks for the rest of the fight and <b>stacks</b> each time you re-cast (BruteForce <b>Bulwark</b> L4–L5 builds a standing wall this way).</li>
+    <li><b>Ignore the next hit.</b> A capstone shield — the next hit on you deals 0 Damage (negated entirely), then it's gone.</li>
+  </ul>
+
+  <h2>The Lockdown clock</h2>
+  <ul>
+    <li><b>Lockdown.</b> The fight's countdown. It drops by 1 at the end of every round. If it reaches 0 before the ICE dies, you lose the fight. Some skills and ICE raise or lower it.</li>
+    <li><b>Bounty.</b> The Cred every player earns when the ICE dies.</li>
+  </ul>
+
+  <h2>Status you put on the ICE</h2>
+  <ul>
+    <li><b>Heat N.</b> The ICE loses N HP at the <b>start of each round</b>. Stacks add together and ignore the ICE's Firewall/Resist. Some skills read <b>"+N per Heat"</b> — they deal N bonus damage for <b>each point of Heat currently on the ICE</b> (count it after any Heat the skill seeds). Operator <b>Compromised Edge</b> seeds Heat 1 only if the ICE has none, then cashes in the whole party's stacked Heat as burst damage.</li>
+    <li><b>Heat [you] — self-Heat (the Overclock's fuel).</b> The Overclock puts Heat tokens on <b>itself</b> as its resource. <b>At the start of each round it takes Damage equal to its Heat count</b> (ignores Firewall — exactly like a ICE bleeds). Its skills read <b>"+N per Heat [you]"</b> = add N × your current self-Heat to that skill's effect (damage / patch / Firewall / Cred, matching what the skill does); <b>"+N per 2 Heat"</b> adds N for every 2 tokens (round down). Shed it with <b>Purge [you]</b>, or <b>spend</b> it — some skills consume <b>all</b> your Heat for a one-time payoff (e.g. dump it onto the ICE, or convert it to a big ally patch). <b>A Reboot does NOT clear self-Heat</b> — only Purge or spending removes it. Because the Overclock casts from range, its offense stays <b>low Trace</b>; its real danger is its own heating clock. <i>Blood Bond</i> reads off the <b>party's total Heat</b> (every player's tokens added up).</li>
+    <li><b>Flag +N.</b> The next hit landed against the ICE deals <b>+N extra damage</b>, then the Flag is spent. Only the single next hit benefits (it does not stack across several hits unless a skill says so). Written on cards as <b>Flag +1</b>, <b>Flag +2</b>, etc.</li>
+    <li><b>−N Attack.</b> Lower the ICE's Attack. "Permanently" lasts the whole fight; otherwise it is only "this round."</li>
+    <li><b>−N Firewall.</b> Lower the ICE's Firewall, so <b>every</b> attack against it lands for N more while it lasts. "Permanently" lasts the whole fight; otherwise this round. Unlike <b>pierce</b> (which ignores Firewall for a single hit), an Firewall cut is a <b>team-wide</b> debuff — it helps the whole party's swings (Operator <b>Cleave</b>).</li>
+  </ul>
+
+  <h2>Healing, shields &amp; illusions</h2>
+  <ul>
+    <li><b>Proxy.</b> A fake body you conjure onto the targeted line. Each Proxy counts as a body for the line reduction (−1 to the Attack) but <b>takes no damage itself</b> — so it softens the hit for everyone on the line without anyone extra heating. <i>(Does nothing against an <b>Un-splittable</b> attack.)</i></li>
+    <li><b>Purge.</b> Remove a Heat or a Malware from the target (as printed by the skill). <b>Purge N [you]</b> removes N of your own self-Heat tokens (Purge ALL clears every one) — the Overclock's safety valve.</li>
+    <li><b>Voltage (Surge).</b> A stored charge tracked on your sheet. <b>Tempest</b> skills deal bonus damage equal to your current Voltage (or a multiple of it), then <b>add</b> Voltage — so the storm hits harder the longer you channel a single foe. "+1 per Voltage" adds your stack count to the skill's HACK; "+2 per Voltage" / "+3 per Voltage" multiplies it. Voltage persists across rounds until the fight ends; track it with a status token.</li>
+  </ul>
+
+  <h2>Your bag</h2>
+  <ul>
+    <li><b>Cube.</b> A colored token in your bag. You draw 3 each turn and activate skills whose color you drew. <b>Color letters (for B&amp;W printing):</b> R red · O orange · G green · B blue · Y yellow · P purple.</li>
+    <li><b>Deplete.</b> At the end of your turn, all 3 bits you drew go to your discard pile.</li>
+    <li><b>Reboot.</b> A <b>full action</b>: reshuffle your discard back into your bag, permanently remove (Cull) 1 bit, <b>and clear ALL Burnout from your skills</b>. A Reboot does <b>NOT patch</b> — it only fixes your bag and Burnout. Note the one-way relationship: <b>Recover grants a free Reboot, but a Reboot does not grant a free patch.</b> (And a Reboot is <b>not</b> a Recompile — it adds no Burnout.)</li>
+    <li><b>Recompile.</b> When your bag runs empty and you still need bits, shuffle your discard back into your bag and keep drawing — automatic, no turn spent. <b>Each Recompile adds +1 Burnout.</b></li>
+    <li><b>Burnout.</b> Wear that builds as you dive. You gain it two ways: <b>+1 every Recompile</b>, and a lump at the <b>end of each boss fight</b> (killed OR Breached) — <b>+2 after boss 1, +3 after boss 2, +4 after boss 3</b>, and so on (+1 more each boss). For each Burnout gained, place a Burnout bit on one of your skills and <b>choose its color</b> from the supply; that skill now costs its normal bit <b>+ 1 bit of that chosen color</b> to activate. <b>Spread first:</b> place on a skill with no Burnout bit until all 6 carry one, then <b>stack</b> a second (cost rises again). <b>Didn't draw the chosen color?</b> Cover it by off-casting that color — spend any 2 non-matching skill bits — which carries the normal off-cast cost (<b>+1 Lag, Trace → 3</b>). Burnout <b>persists the whole dive</b>; only a <b>Reboot</b> clears it (all at once).</li>
+    <li><b>Recycle N.</b> Move N bits from your discard back into your bag — without using your turn.</li>
+    <li><b>Cull.</b> Permanently remove a bit from your bag for the rest of the game.</li>
+    <li><b>Malware.</b> A dead bit forced into your bag. It does nothing and clogs your draws until a Purge removes it or you Reboot. <b>It spreads:</b> whenever you <b>draw</b> a Malware bit, add <b>another</b> Malware bit to your discard pile (it cycles back in on your next reshuffle). It cannot pay for any action.</li>
+    <li><b>Lag.</b> A status bit you gain from <b>off-casting</b> (forcing a skill you didn't draw). It does nothing and cannot pay for any action. Unlike Malware it does <b>not</b> spread — when you <b>draw</b> a Lag bit it goes <b>straight to your discard pile</b> (it still counts as one of your 3 draws), so it self-clears out of your bag over time but keeps thinning your good draws until then. Cull or Purge it to be rid of it.</li>
+    <li><b>Charge / Buildup.</b> Place a bit on a skill to power it up over several turns, then release it for a bigger effect (a released charge counts as a single hit).</li>
+  </ul>
+
+  <h2>Reading a ICE's stats</h2>
+  <ul>
+    <li><b>❤ Health · 🗡 Attack · ▲ Lockdown</b> — the ICE's three numbers.</li>
+    <li><b>7→8</b> — the number changes at a phase (e.g., when it drops to half Health). <b>7+</b> — the number grows during the fight (Enrage).</li>
+    <li><b>Enrage</b> — the ICE permanently gains Attack when a condition is met. <b>Phase</b> — it changes its rules at a Health threshold (usually half). <b>Regenerate N</b> — it patches N Health at the start of each round.</li>
+    <li><b>🛡 Firewall N</b> (also written <b>Resist N</b>). The ICE reduces <b>each</b> attack it takes by N — so small chip hits get nearly cancelled while one big hit barely notices, and an armored foe rewards a cannon over a flurry. <b>Heat and Voltage ignore Firewall</b> (damage-over-time slips past the plate). Firewall written with a <b>+</b> (e.g. <i>Firewall 3+</i>) <b>hardens</b> — it gains +1 each round, so crack the ICE early or it becomes near-impenetrable. (The GM tracker shows it as a 🛡 Firewall box.)</li>
+    <li><b>Ignore Firewall N / ignore ALL Firewall (pierce).</b> Some attacks slice through the plate. Ignoring N Firewall subtracts N from the ICE's Firewall <b>for that hit</b> (ignore ALL = treat its Firewall as 0); the rest of your hit lands in full. This is how firewall-pierce skills — BruteForce <b>Sunder</b>, Sysadmin <b>Corrosion</b>, Sniper <b>Marksman</b>, Overclock <b>Carnage / Sacrifice</b> — beat an armored ICE while a chip attacker bounces off. <b>Tell the GM how much you pierce</b> so the tracker applies it (the per-character 🛡⊘ Pierce field).</li>
+    <li><b>Shatter Firewall.</b> A capstone that <b>breaks the ICE's Firewall for the whole party</b>: its Firewall is treated as <b>0 for every player for the rest of the fight</b> (`[ICE, perm]`). Unlike a personal pierce (which only helps your hit), a shatter drops the plate for <b>[all]</b> — everyone deals full damage from then on. A <b>hardening</b> Firewall (<i>3+</i>) still stops climbing once shattered.</li>
+  </ul>
+</div>
+
+<!-- ===== BRUTEFORCE ===== -->
+<div class="page">
+  <h1>BRUTEFORCE <span style="font-size:13px;color:#888">— striker / trace-sink · base HP 9</span></h1>
+  <p class="sub">Deals the most, pays in trace, soaks it with the top health pool. The team's lightning rod. Simplest class — good first character.</p>
+  <h2>Level-1 base kit</h2>
+  <table class="sheet-kit">
+    <tr><th></th><th>Skill</th><th>Effect (L1)</th><th>Trace</th><th>Category</th></tr>
+    <tr><td>🔴R</td><td><b>Spear</b></td><td>HACK 2 [ICE]</td><td>3</td><td>Health</td></tr>
+    <tr><td>🟠O</td><td><b>Charge</b></td><td>HACK 4 [ICE]</td><td>4</td><td>Health</td></tr>
+    <tr><td>🟢G</td><td><b>Treat Damage</b></td><td>patch 5 [you]</td><td>0</td><td>Defense</td></tr>
+    <tr><td>🔵B</td><td><b>Spar</b></td><td>+1 Cred [you] &amp; +1 Cred [ally]</td><td>3</td><td>Defense</td></tr>
+    <tr><td>🟡Y</td><td><b>Practice</b></td><td>+1 Cred [you]</td><td>3</td><td>Experience</td></tr>
+    <tr><td>🟣P</td><td><b>Jab</b></td><td>HACK 1 [ICE]</td><td>1</td><td>Experience</td></tr>
+  </table>
+  <h2>Category tracks <span style="font-weight:400;color:#888;font-size:11px">(+1 bit of choice between the two colors / level)</span></h2>
+  <h3>🔴R🟠O Health — +2 max HP / level</h3>
+  <div class="track"><div class="lab">max HP</div>
+    <div class="cell"><div class="c">L1</div><div class="v">9</div></div><div class="cell"><div class="c">L2·2</div><div class="v">11</div></div><div class="cell"><div class="c">L3·4</div><div class="v">13</div></div><div class="cell"><div class="c">L4·8</div><div class="v">15</div></div><div class="cell"><div class="c">L5·16</div><div class="v">17</div></div></div>
+  <h3>🟢G🔵B Defense — +1 Firewall / level</h3>
+  <div class="track"><div class="lab">Firewall</div>
+    <div class="cell"><div class="c">L1</div><div class="v">0</div></div><div class="cell"><div class="c">L2·2</div><div class="v">1</div></div><div class="cell"><div class="c">L3·4</div><div class="v">2</div></div><div class="cell"><div class="c">L4·8</div><div class="v">3</div></div><div class="cell"><div class="c">L5·16</div><div class="v">4</div></div></div>
+  <h3>🟡Y🟣P Experience — +1 Cred bounty / level</h3>
+  <div class="track"><div class="lab">Cred bounty</div>
+    <div class="cell"><div class="c">L1</div><div class="v">+0</div></div><div class="cell"><div class="c">L2·3</div><div class="v">+1</div></div><div class="cell"><div class="c">L3·6</div><div class="v">+2</div></div><div class="cell"><div class="c">L4·12</div><div class="v">+3</div></div><div class="cell"><div class="c">L5·24</div><div class="v">+4</div></div></div>
+</div>
+
+<div class="page">
+  <h2>🔴R🟠O BRUTEFORCE · Health lanes</h2>
+  <div class="cardgrid">
+    <div class="card"><div class="chd"><span class="skill red">🔴R Spear</span><span class="cat">Health</span></div><div class="lane">Berserker — raw damage</div>
+      <div class="tier"><div class="mk"></div><div class="lv">L2</div><div>HACK 4 [ICE] · T3</div></div><div class="tier"><div class="mk"></div><div class="lv">L3</div><div>HACK 5 [ICE] · T3</div></div><div class="tier"><div class="mk"></div><div class="lv">L4</div><div>HACK 6 [ICE], ignore 1 Firewall · T3</div></div><div class="tier cap"><div class="mk"></div><div class="lv">L5</div><div>HACK 8 [ICE], ignore ALL Firewall · T4</div></div><div class="flavor">The sledgehammer script.</div></div>
+    <div class="card"><div class="chd"><span class="skill orange">🟠O Charge</span><span class="cat">Health</span></div><div class="lane">Berserker — nuke</div>
+      <div class="tier"><div class="mk"></div><div class="lv">L2</div><div>HACK 6 [ICE] · T4</div></div><div class="tier"><div class="mk"></div><div class="lv">L3</div><div>HACK 8 [ICE] · T4</div></div><div class="tier"><div class="mk"></div><div class="lv">L4</div><div>HACK 10 [ICE] · T5</div></div><div class="tier cap"><div class="mk"></div><div class="lv">L5</div><div>HACK 13 [ICE] · T5</div></div><div class="flavor">Biggest hit in the game.</div></div>
+    <div class="card"><div class="chd"><span class="skill red">🔴R Spear</span><span class="cat">Health</span></div><div class="lane">Sunder — firewall pierce</div>
+      <div class="tier"><div class="mk"></div><div class="lv">L2</div><div>HACK 3 [ICE], ignore 1 Firewall · T3</div></div><div class="tier"><div class="mk"></div><div class="lv">L3</div><div>HACK 4 [ICE], ignore 2 Firewall · T3</div></div><div class="tier"><div class="mk"></div><div class="lv">L4</div><div>HACK 5 [ICE], ignore 3 Firewall · T4</div></div><div class="tier cap"><div class="mk"></div><div class="lv">L5</div><div>HACK 6 [ICE], shatter Firewall [ICE, perm] — [all] ignore its Firewall · T4</div></div><div class="flavor">Punches through plate; the capstone shatters it for the whole party.</div></div>
+    <div class="card"><div class="chd"><span class="skill orange">🟠O Charge</span><span class="cat">Health</span></div><div class="lane">Vampiric — self-sustain</div>
+      <div class="tier"><div class="mk"></div><div class="lv">L2</div><div>HACK 5 [ICE], patch 2 [you] · T4</div></div><div class="tier"><div class="mk"></div><div class="lv">L3</div><div>HACK 6 [ICE], patch 2 [you] · T4</div></div><div class="tier"><div class="mk"></div><div class="lv">L4</div><div>HACK 7 [ICE], patch 3 [you] · T4</div></div><div class="tier cap"><div class="mk"></div><div class="lv">L5</div><div>HACK 9 [ICE], patch 5 [you] · T4</div></div><div class="flavor">Soak your own trace.</div></div>
+    <div class="card"><div class="chd"><span class="skill red">🔴R Spear</span><span class="cat">Health</span></div><div class="lane">Skirmish — chip</div>
+      <div class="tier"><div class="mk"></div><div class="lv">L2</div><div>HACK 3 [ICE], +1 Firewall [you] · T2</div></div><div class="tier"><div class="mk"></div><div class="lv">L3</div><div>HACK 3 [ICE], +2 Firewall [you] · T2</div></div><div class="tier"><div class="mk"></div><div class="lv">L4</div><div>HACK 3 [ICE], +3 Firewall [you] · T2</div></div><div class="tier cap"><div class="mk"></div><div class="lv">L5</div><div>HACK 3 [ICE], +4 Firewall [you] · T2</div></div><div class="flavor">Steady chip while your guard climbs.</div></div>
+    <div class="card"><div class="chd"><span class="skill orange">🟠O Charge</span><span class="cat">Health</span></div><div class="lane">Bulwark — firewall on hit</div>
+      <div class="tier"><div class="mk"></div><div class="lv">L2</div><div>+1 Firewall [you] · T0</div></div><div class="tier"><div class="mk"></div><div class="lv">L3</div><div>HACK 3 [ICE], +1 Firewall [you] · T2</div></div><div class="tier"><div class="mk"></div><div class="lv">L4</div><div>HACK 4 [ICE], +1 Firewall [you, perm] · T3</div></div><div class="tier cap"><div class="mk"></div><div class="lv">L5</div><div>HACK 6 [ICE], +2 Firewall [you, perm] · T4</div></div><div class="flavor">Controlled front-liner — the wall goes up for good.</div></div>
+  </div>
+</div>
+
+<div class="page">
+  <h2>🟢G🔵B BRUTEFORCE · Defense lanes</h2>
+  <div class="cardgrid">
+    <div class="card"><div class="chd"><span class="skill green">🟢G Treat Damage</span><span class="cat">Defense</span></div><div class="lane">Mender — self-patch</div>
+      <div class="tier"><div class="mk"></div><div class="lv">L2</div><div>patch 6 [you] · T0</div></div><div class="tier"><div class="mk"></div><div class="lv">L3</div><div>patch 7 [you] · T0</div></div><div class="tier"><div class="mk"></div><div class="lv">L4</div><div>patch 8 [you] · T0</div></div><div class="tier cap"><div class="mk"></div><div class="lv">L5</div><div>patch 10 [you] · T0</div></div><div class="flavor">Never go down.</div></div>
+    <div class="card"><div class="chd"><span class="skill blue">🔵B Spar</span><span class="cat">Defense</span></div><div class="lane">Mentor — Cred focus</div>
+      <div class="tier"><div class="mk"></div><div class="lv">L2</div><div>+1 Cred [you] &amp; +1 Cred [ally] · T3</div></div><div class="tier"><div class="mk"></div><div class="lv">L3</div><div>+2 Cred [you] &amp; +1 Cred [ally] · T3</div></div><div class="tier"><div class="mk"></div><div class="lv">L4</div><div>+2 Cred [you] &amp; +2 Cred [ally] · T3</div></div><div class="tier cap"><div class="mk"></div><div class="lv">L5</div><div>+3 Cred [you] &amp; +2 Cred [ally] · T3</div></div><div class="flavor">Feed the team.</div></div>
+    <div class="card"><div class="chd"><span class="skill green">🟢G Treat Damage</span><span class="cat">Defense</span></div><div class="lane">Patch Up — self-purge</div>
+      <div class="tier"><div class="mk"></div><div class="lv">L2</div><div>patch 5 [you], purge 1 [you] · T0</div></div><div class="tier"><div class="mk"></div><div class="lv">L3</div><div>patch 6 [you], purge 1 [you] · T0</div></div><div class="tier"><div class="mk"></div><div class="lv">L4</div><div>patch 7 [you], purge 2 [you] · T0</div></div><div class="tier cap"><div class="mk"></div><div class="lv">L5</div><div>patch 8 [you], purge ALL [you] · T0</div></div><div class="flavor">Answer to DoT/curse.</div></div>
+    <div class="card"><div class="chd"><span class="skill blue">🔵B Spar</span><span class="cat">Defense</span></div><div class="lane">Drillmaster — Cred + tempo</div>
+      <div class="tier"><div class="mk"></div><div class="lv">L2</div><div>+1 Cred [you], recycle 1 bit · T3</div></div><div class="tier"><div class="mk"></div><div class="lv">L3</div><div>+1 Cred [you], recycle 2 · T3</div></div><div class="tier"><div class="mk"></div><div class="lv">L4</div><div>+2 Cred [you], recycle 2 · T3</div></div><div class="tier cap"><div class="mk"></div><div class="lv">L5</div><div>+2 Cred [you], recycle 3 · T3</div></div><div class="flavor">Fights bag-depletion.</div></div>
+    <div class="card"><div class="chd"><span class="skill green">🟢G Treat Damage</span><span class="cat">Defense</span></div><div class="lane">Chaplain — patch ally</div>
+      <div class="tier"><div class="mk"></div><div class="lv">L2</div><div>patch 4 [ally] · T0</div></div><div class="tier"><div class="mk"></div><div class="lv">L3</div><div>patch 5 [ally] · T0</div></div><div class="tier"><div class="mk"></div><div class="lv">L4</div><div>patch 6 [ally] · T0</div></div><div class="tier cap"><div class="mk"></div><div class="lv">L5</div><div>patch 8 [ally] · T0</div></div><div class="flavor">Save the squishy.</div></div>
+    <div class="card"><div class="chd"><span class="skill blue">🔵B Spar</span><span class="cat">Defense</span></div><div class="lane">Warleader — Cred + buff</div>
+      <div class="tier"><div class="mk"></div><div class="lv">L2</div><div>+1 Cred [you], +1 HACK [ally, next] · T3</div></div><div class="tier"><div class="mk"></div><div class="lv">L3</div><div>+1 Cred [you], +2 HACK [ally, next] · T3</div></div><div class="tier"><div class="mk"></div><div class="lv">L4</div><div>+2 Cred [you], +2 HACK [ally, next] · T3</div></div><div class="tier cap"><div class="mk"></div><div class="lv">L5</div><div>+2 Cred [you], +3 HACK [ally, next] · T3</div></div><div class="flavor">Set up a big swing.</div></div>
+  </div>
+</div>
+
+<div class="page">
+  <h2>🟡Y🟣P BRUTEFORCE · Experience lanes</h2>
+  <div class="cardgrid">
+    <div class="card"><div class="chd"><span class="skill yellow">🟡Y Practice</span><span class="cat">Experience</span></div><div class="lane">Scholar — raw Cred</div>
+      <div class="tier"><div class="mk"></div><div class="lv">L2</div><div>+2 Cred [you] · T3</div></div><div class="tier"><div class="mk"></div><div class="lv">L3</div><div>+3 Cred [you] · T3</div></div><div class="tier"><div class="mk"></div><div class="lv">L4</div><div>+4 Cred [you] · T3</div></div><div class="tier cap"><div class="mk"></div><div class="lv">L5</div><div>+5 Cred [you] · T3</div></div><div class="flavor">Engine fuel.</div></div>
+    <div class="card"><div class="chd"><span class="skill purple">🟣P Jab</span><span class="cat">Experience</span></div><div class="lane">Pummel — attack scaling</div>
+      <div class="tier"><div class="mk"></div><div class="lv">L2</div><div>HACK 2 [ICE] · T1</div></div><div class="tier"><div class="mk"></div><div class="lv">L3</div><div>HACK 3 [ICE] · T1</div></div><div class="tier"><div class="mk"></div><div class="lv">L4</div><div>HACK 4 [ICE] · T2</div></div><div class="tier cap"><div class="mk"></div><div class="lv">L5</div><div>HACK 5 [ICE] · T2</div></div><div class="flavor">Reliable 2nd attack.</div></div>
+    <div class="card"><div class="chd"><span class="skill yellow">🟡Y Practice</span><span class="cat">Experience</span></div><div class="lane">Meditate — Cred safely</div>
+      <div class="tier"><div class="mk"></div><div class="lv">L2</div><div>+2 Cred [you] · T1</div></div><div class="tier"><div class="mk"></div><div class="lv">L3</div><div>+2 Cred [you], patch 1 [you] · T0</div></div><div class="tier"><div class="mk"></div><div class="lv">L4</div><div>+3 Cred [you], patch 2 [you] · T0</div></div><div class="tier cap"><div class="mk"></div><div class="lv">L5</div><div>+4 Cred [you], patch 3 [you] · T0</div></div><div class="flavor">Earn, no aggro.</div></div>
+    <div class="card"><div class="chd"><span class="skill purple">🟣P Jab</span><span class="cat">Experience</span></div><div class="lane">Quick Jab — mark setup</div>
+      <div class="tier"><div class="mk"></div><div class="lv">L2</div><div>HACK 2 [ICE], Flag +1 [ICE] · T1</div></div><div class="tier"><div class="mk"></div><div class="lv">L3</div><div>HACK 3 [ICE], Flag +1 [ICE] · T1</div></div><div class="tier"><div class="mk"></div><div class="lv">L4</div><div>HACK 3 [ICE], Flag +2 [ICE] · T1</div></div><div class="tier cap"><div class="mk"></div><div class="lv">L5</div><div>HACK 4 [ICE], Flag +2 [ICE] · T1</div></div><div class="flavor">Sets up the team's big hits.</div></div>
+    <div class="card"><div class="chd"><span class="skill yellow">🟡Y Practice</span><span class="cat">Experience</span></div><div class="lane">Tactician — Cred + control</div>
+      <div class="tier"><div class="mk"></div><div class="lv">L2</div><div>+2 Cred [you], +1 Firewall [ally] · T3</div></div><div class="tier"><div class="mk"></div><div class="lv">L3</div><div>+2 Cred [you], −1 Attack [ICE, next] · T3</div></div><div class="tier"><div class="mk"></div><div class="lv">L4</div><div>+3 Cred [you], +1 Lockdown · T3</div></div><div class="tier cap"><div class="mk"></div><div class="lv">L5</div><div>+4 Cred [you], +1 Firewall [ally], −1 Attack [ICE, next], +1 Lockdown · T3</div></div><div class="flavor">Earn AND blunt.</div></div>
+    <div class="card"><div class="chd"><span class="skill purple">🟣P Jab</span><span class="cat">Experience</span></div><div class="lane">Riposte — attack + defense</div>
+      <div class="tier"><div class="mk"></div><div class="lv">L2</div><div>HACK 2 [ICE], +1 Firewall [you] · T1</div></div><div class="tier"><div class="mk"></div><div class="lv">L3</div><div>HACK 2 [ICE], +1 Firewall [you] · T1</div></div><div class="tier"><div class="mk"></div><div class="lv">L4</div><div>HACK 3 [ICE], +2 Firewall [you] · T1</div></div><div class="tier cap"><div class="mk"></div><div class="lv">L5</div><div>HACK 4 [ICE], +2 Firewall [you] · T1</div></div><div class="flavor">Chip while guarding.</div></div>
+  </div>
+</div>
+
+<!-- ===== SPOOFER ===== -->
+<div class="page">
+  <h1>SPOOFER <span style="font-size:13px;color:#888">— Cred-accelerator / attack-dilution · base HP 6</span></h1>
+  <p class="sub">Feeds the party Cred and dilutes the ICE's attack with proxy targets. The engine class — squishy, scales hardest.</p>
+  <h2>Level-1 base kit</h2>
+  <table class="sheet-kit">
+    <tr><th></th><th>Skill</th><th>Effect (L1)</th><th>Trace</th><th>Category</th></tr>
+    <tr><td>🔴R</td><td><b>Fists</b></td><td>HACK 2 [ICE]</td><td>3</td><td>Health</td></tr>
+    <tr><td>🟠O</td><td><b>Feint</b></td><td>HACK 1 [ICE] · +1 Cred [you]</td><td>3</td><td>Health</td></tr>
+    <tr><td>🟢G</td><td><b>Treat Damage</b></td><td>patch 4 [you]</td><td>0</td><td>Defense</td></tr>
+    <tr><td>🔵B</td><td><b>Create Illusion</b></td><td>conjure +1 Proxy this round (the ICE's attack splits among one extra target)</td><td>1</td><td>Defense</td></tr>
+    <tr><td>🟡Y</td><td><b>Practice</b></td><td>+1 Cred [you]</td><td>3</td><td>Experience</td></tr>
+    <tr><td>🟣P</td><td><b>Instruct</b></td><td>+1 Cred [ally]</td><td>3</td><td>Experience</td></tr>
+  </table>
+  <h2>Category tracks <span style="font-weight:400;color:#888;font-size:11px">(+1 bit of choice / level)</span></h2>
+  <h3>🔴R🟠O Health — +2 max HP / level</h3>
+  <div class="track"><div class="lab">max HP</div>
+    <div class="cell"><div class="c">L1</div><div class="v">6</div></div><div class="cell"><div class="c">L2·2</div><div class="v">8</div></div><div class="cell"><div class="c">L3·4</div><div class="v">10</div></div><div class="cell"><div class="c">L4·8</div><div class="v">12</div></div><div class="cell"><div class="c">L5·16</div><div class="v">14</div></div></div>
+  <h3>🟢G🔵B Defense — +1 Firewall / level</h3>
+  <div class="track"><div class="lab">Firewall</div>
+    <div class="cell"><div class="c">L1</div><div class="v">0</div></div><div class="cell"><div class="c">L2·2</div><div class="v">1</div></div><div class="cell"><div class="c">L3·4</div><div class="v">2</div></div><div class="cell"><div class="c">L4·8</div><div class="v">3</div></div><div class="cell"><div class="c">L5·16</div><div class="v">4</div></div></div>
+  <h3>🟡Y🟣P Experience — +1 Cred bounty / level</h3>
+  <div class="track"><div class="lab">Cred bounty</div>
+    <div class="cell"><div class="c">L1</div><div class="v">+0</div></div><div class="cell"><div class="c">L2·3</div><div class="v">+1</div></div><div class="cell"><div class="c">L3·6</div><div class="v">+2</div></div><div class="cell"><div class="c">L4·12</div><div class="v">+3</div></div><div class="cell"><div class="c">L5·24</div><div class="v">+4</div></div></div>
+</div>
+
+<div class="page">
+  <h2>🔴R🟠O SPOOFER · Health lanes</h2>
+  <div class="cardgrid">
+    <div class="card"><div class="chd"><span class="skill red">🔴R Fists</span><span class="cat">Health</span></div><div class="lane">Flurry — momentum</div>
+      <div class="tier"><div class="mk"></div><div class="lv">L2</div><div>HACK 3 [ICE] · T3</div></div><div class="tier"><div class="mk"></div><div class="lv">L3</div><div>HACK 4 [ICE] · T3</div></div><div class="tier"><div class="mk"></div><div class="lv">L4</div><div>HACK 5 [ICE], +1 if attacked last turn · T3</div></div><div class="tier cap"><div class="mk"></div><div class="lv">L5</div><div>HACK 6 [ICE], +2 if attacked last turn · T3</div></div><div class="flavor">Rewards offense.</div></div>
+    <div class="card"><div class="chd"><span class="skill orange">🟠O Feint</span><span class="cat">Health</span></div><div class="lane">Opportunist — Cred + dmg</div>
+      <div class="tier"><div class="mk"></div><div class="lv">L2</div><div>HACK 2 [ICE], +1 Cred [you] · T3</div></div><div class="tier"><div class="mk"></div><div class="lv">L3</div><div>HACK 2 [ICE], +2 Cred [you] · T3</div></div><div class="tier"><div class="mk"></div><div class="lv">L4</div><div>HACK 3 [ICE], +2 Cred [you] · T3</div></div><div class="tier cap"><div class="mk"></div><div class="lv">L5</div><div>HACK 4 [ICE], +3 Cred [you] · T3</div></div><div class="flavor">Paid to attack.</div></div>
+    <div class="card"><div class="chd"><span class="skill red">🔴R Fists</span><span class="cat">Health</span></div><div class="lane">Pressure Point — debuff</div>
+      <div class="tier"><div class="mk"></div><div class="lv">L2</div><div>HACK 2 [ICE], −1 Attack [ICE, next] · T3</div></div><div class="tier"><div class="mk"></div><div class="lv">L3</div><div>HACK 3 [ICE], −1 Attack [ICE, next] · T3</div></div><div class="tier"><div class="mk"></div><div class="lv">L4</div><div>HACK 3 [ICE], −2 Attack [ICE, next] · T3</div></div><div class="tier cap"><div class="mk"></div><div class="lv">L5</div><div>HACK 4 [ICE], −2 Attack [ICE, next] · T3</div></div><div class="flavor">Hit + soften.</div></div>
+    <div class="card"><div class="chd"><span class="skill orange">🟠O Feint</span><span class="cat">Health</span></div><div class="lane">Misdirect — Cred + dilute</div>
+      <div class="tier"><div class="mk"></div><div class="lv">L2</div><div>HACK 1 [ICE], +1 Cred [you], +1 Proxy · T3</div></div><div class="tier"><div class="mk"></div><div class="lv">L3</div><div>HACK 2 [ICE], +1 Cred [you], +1 Proxy · T3</div></div><div class="tier"><div class="mk"></div><div class="lv">L4</div><div>HACK 2 [ICE], +2 Cred [you], +1 Proxy · T3</div></div><div class="tier cap"><div class="mk"></div><div class="lv">L5</div><div>HACK 3 [ICE], +2 Cred [you], +2 Proxies · T3</div></div><div class="flavor">Doubles the identity.</div></div>
+    <div class="card"><div class="chd"><span class="skill red">🔴R Fists</span><span class="cat">Health</span></div><div class="lane">Iron Palm — safe chip</div>
+      <div class="tier"><div class="mk"></div><div class="lv">L2</div><div>HACK 2 [ICE] · T1</div></div><div class="tier"><div class="mk"></div><div class="lv">L3</div><div>HACK 3 [ICE] · T1</div></div><div class="tier"><div class="mk"></div><div class="lv">L4</div><div>HACK 4 [ICE] · T1</div></div><div class="tier cap"><div class="mk"></div><div class="lv">L5</div><div>HACK 5 [ICE] · T0</div></div><div class="flavor">For the squishy.</div></div>
+    <div class="card"><div class="chd"><span class="skill orange">🟠O Feint</span><span class="cat">Health</span></div><div class="lane">Counter — Cred + defense</div>
+      <div class="tier"><div class="mk"></div><div class="lv">L2</div><div>HACK 1 [ICE], +1 Cred [you], +1 Firewall [you] · T3</div></div><div class="tier"><div class="mk"></div><div class="lv">L3</div><div>HACK 2 [ICE], +1 Cred [you], +1 Firewall [you] · T3</div></div><div class="tier"><div class="mk"></div><div class="lv">L4</div><div>HACK 2 [ICE], +2 Cred [you], +2 Firewall [you] · T3</div></div><div class="tier cap"><div class="mk"></div><div class="lv">L5</div><div>HACK 3 [ICE], +2 Cred [you], +2 Firewall [you] · T3</div></div><div class="flavor">Earn while turtling.</div></div>
+  </div>
+</div>
+
+<div class="page">
+  <h2>🟢G🔵B SPOOFER · Defense lanes</h2>
+  <div class="cardgrid">
+    <div class="card"><div class="chd"><span class="skill green">🟢G Treat Damage</span><span class="cat">Defense</span></div><div class="lane">Mender — self-patch</div>
+      <div class="tier"><div class="mk"></div><div class="lv">L2</div><div>patch 5 [you] · T0</div></div><div class="tier"><div class="mk"></div><div class="lv">L3</div><div>patch 6 [you] · T0</div></div><div class="tier"><div class="mk"></div><div class="lv">L4</div><div>patch 7 [you] · T0</div></div><div class="tier cap"><div class="mk"></div><div class="lv">L5</div><div>patch 8 [you] · T0</div></div><div class="flavor">Stay alive.</div></div>
+    <div class="card"><div class="chd"><span class="skill blue">🔵B Create Illusion</span><span class="cat">Defense</span></div><div class="lane">Mirage — more proxys</div>
+      <div class="tier"><div class="mk"></div><div class="lv">L2</div><div>+1 Proxy · T1</div></div><div class="tier"><div class="mk"></div><div class="lv">L3</div><div>+1 Proxy this round &amp; next · T1</div></div><div class="tier"><div class="mk"></div><div class="lv">L4</div><div>+2 Proxies this round · T1</div></div><div class="tier cap"><div class="mk"></div><div class="lv">L5</div><div>+2 Proxies every round · T1</div></div><div class="flavor">Divide the attack away.</div></div>
+    <div class="card"><div class="chd"><span class="skill green">🟢G Treat Damage</span><span class="cat">Defense</span></div><div class="lane">Chi Patch — purge</div>
+      <div class="tier"><div class="mk"></div><div class="lv">L2</div><div>patch 4 [you], purge 1 [you] · T0</div></div><div class="tier"><div class="mk"></div><div class="lv">L3</div><div>patch 5 [you], purge 1 [you] · T0</div></div><div class="tier"><div class="mk"></div><div class="lv">L4</div><div>patch 6 [you], purge 2 [you] · T0</div></div><div class="tier cap"><div class="mk"></div><div class="lv">L5</div><div>patch 7 [you], purge ALL [you] · T0</div></div><div class="flavor">Tech vs DoT.</div></div>
+    <div class="card"><div class="chd"><span class="skill blue">🔵B Create Illusion</span><span class="cat">Defense</span></div><div class="lane">Smoke — dilute + protect</div>
+      <div class="tier"><div class="mk"></div><div class="lv">L2</div><div>+1 Proxy, +1 Firewall [you] · T1</div></div><div class="tier"><div class="mk"></div><div class="lv">L3</div><div>+1 Proxy, +2 Firewall [you] · T1</div></div><div class="tier"><div class="mk"></div><div class="lv">L4</div><div>+2 Proxies, +2 Firewall [you] · T1</div></div><div class="tier cap"><div class="mk"></div><div class="lv">L5</div><div>+2 Proxies, ignore next hit [you] · T1</div></div><div class="flavor">Shield team + self.</div></div>
+    <div class="card"><div class="chd"><span class="skill green">🟢G Treat Damage</span><span class="cat">Defense</span></div><div class="lane">Restore — patch ally</div>
+      <div class="tier"><div class="mk"></div><div class="lv">L2</div><div>patch 4 [ally] · T0</div></div><div class="tier"><div class="mk"></div><div class="lv">L3</div><div>patch 5 [ally] · T0</div></div><div class="tier"><div class="mk"></div><div class="lv">L4</div><div>patch 6 [ally] · T0</div></div><div class="tier cap"><div class="mk"></div><div class="lv">L5</div><div>patch 7 [ally] · T0</div></div><div class="flavor">Patch the line.</div></div>
+    <div class="card"><div class="chd"><span class="skill blue">🔵B Create Illusion</span><span class="cat">Defense</span></div><div class="lane">Bewilder — dilute + debuff</div>
+      <div class="tier"><div class="mk"></div><div class="lv">L2</div><div>+1 Proxy, −1 Attack [ICE, round] · T1</div></div><div class="tier"><div class="mk"></div><div class="lv">L3</div><div>+1 Proxy, −1 Attack [ICE, round] · T1</div></div><div class="tier"><div class="mk"></div><div class="lv">L4</div><div>+2 Proxies, −2 Attack [ICE, round] · T1</div></div><div class="tier cap"><div class="mk"></div><div class="lv">L5</div><div>+2 Proxies, −2 Attack [ICE, round] · T1</div></div><div class="flavor">Split AND shrink.</div></div>
+  </div>
+</div>
+
+<div class="page">
+  <h2>🟡Y🟣P SPOOFER · Experience lanes <span style="font-weight:400;color:#888;font-size:11px">— signature category</span></h2>
+  <div class="cardgrid">
+    <div class="card"><div class="chd"><span class="skill yellow">🟡Y Practice</span><span class="cat">Experience</span></div><div class="lane">Scholar — raw Cred</div>
+      <div class="tier"><div class="mk"></div><div class="lv">L2</div><div>+2 Cred [you] · T3</div></div><div class="tier"><div class="mk"></div><div class="lv">L3</div><div>+3 Cred [you] · T3</div></div><div class="tier"><div class="mk"></div><div class="lv">L4</div><div>+4 Cred [you] · T3</div></div><div class="tier cap"><div class="mk"></div><div class="lv">L5</div><div>+5 Cred [you] · T3</div></div><div class="flavor">Fastest scaling.</div></div>
+    <div class="card"><div class="chd"><span class="skill purple">🟣P Instruct</span><span class="cat">Experience</span></div><div class="lane">Teacher — ally Cred</div>
+      <div class="tier"><div class="mk"></div><div class="lv">L2</div><div>+2 Cred [ally] · T3</div></div><div class="tier"><div class="mk"></div><div class="lv">L3</div><div>+2 Cred [ally], +1 Cred [you] · T3</div></div><div class="tier"><div class="mk"></div><div class="lv">L4</div><div>+3 Cred [ally], +1 Cred [you] · T3</div></div><div class="tier cap"><div class="mk"></div><div class="lv">L5</div><div>+3 Cred [ally], +2 Cred [you] · T3</div></div><div class="flavor">Cred as co-op resource.</div></div>
+    <div class="card"><div class="chd"><span class="skill yellow">🟡Y Practice</span><span class="cat">Experience</span></div><div class="lane">Enlighten — Cred to all</div>
+      <div class="tier"><div class="mk"></div><div class="lv">L2</div><div>+2 Cred [you] · T3</div></div><div class="tier"><div class="mk"></div><div class="lv">L3</div><div>+2 Cred [you], +1 Cred [each ally] · T3</div></div><div class="tier"><div class="mk"></div><div class="lv">L4</div><div>+3 Cred [you], +1 Cred [each ally] · T3</div></div><div class="tier cap"><div class="mk"></div><div class="lv">L5</div><div>+3 Cred [you], +2 Cred [each ally] · T3</div></div><div class="flavor">Whole-party engine.</div></div>
+    <div class="card"><div class="chd"><span class="skill purple">🟣P Instruct</span><span class="cat">Experience</span></div><div class="lane">Inspire — ally Cred + buff</div>
+      <div class="tier"><div class="mk"></div><div class="lv">L2</div><div>+1 Cred [ally], +1 HACK [ally, next] · T3</div></div><div class="tier"><div class="mk"></div><div class="lv">L3</div><div>+1 Cred [ally], +2 HACK [ally, next] · T3</div></div><div class="tier"><div class="mk"></div><div class="lv">L4</div><div>+2 Cred [ally], +2 HACK [ally, next] · T3</div></div><div class="tier cap"><div class="mk"></div><div class="lv">L5</div><div>+2 Cred [ally], +3 HACK [ally, next] · T3</div></div><div class="flavor">Fund + sharpen.</div></div>
+    <div class="card"><div class="chd"><span class="skill yellow">🟡Y Practice</span><span class="cat">Experience</span></div><div class="lane">Zen — Cred safely</div>
+      <div class="tier"><div class="mk"></div><div class="lv">L2</div><div>+2 Cred [you] · T1</div></div><div class="tier"><div class="mk"></div><div class="lv">L3</div><div>+2 Cred [you] · T0</div></div><div class="tier"><div class="mk"></div><div class="lv">L4</div><div>+3 Cred [you], patch 1 [you] · T0</div></div><div class="tier cap"><div class="mk"></div><div class="lv">L5</div><div>+4 Cred [you], patch 2 [you] · T0</div></div><div class="flavor">Scale, no aggro.</div></div>
+    <div class="card"><div class="chd"><span class="skill purple">🟣P Instruct</span><span class="cat">Experience</span></div><div class="lane">Coordinate — ally Cred + trace</div>
+      <div class="tier"><div class="mk"></div><div class="lv">L2</div><div>+1 Cred [ally], −1 trace [ally] · T3</div></div><div class="tier"><div class="mk"></div><div class="lv">L3</div><div>+1 Cred [ally], −2 trace [ally] · T3</div></div><div class="tier"><div class="mk"></div><div class="lv">L4</div><div>+2 Cred [ally], −2 trace [ally] · T3</div></div><div class="tier cap"><div class="mk"></div><div class="lv">L5</div><div>+2 Cred [ally], −3 trace [ally] · T3</div></div><div class="flavor">Pull an ally to safety.</div></div>
+  </div>
+</div>
+
+<!-- ===== SYSADMIN ===== -->
+<div class="page">
+  <h1>SYSADMIN <span style="font-size:13px;color:#888">— distributed patch / ICE-attack sapper · base HP 6</span></h1>
+  <p class="sub">Keeps the whole party topped and permanently saps the ICE's bite. Build it toward mass-patch, damage-redistribution, or a corrosive attacker.</p>
+  <h2>Level-1 base kit</h2>
+  <table class="sheet-kit">
+    <tr><th></th><th>Skill</th><th>Effect (L1)</th><th>Trace</th><th>Category</th></tr>
+    <tr><td>🔴R</td><td><b>Acid Vial</b></td><td>HACK 1 [ICE]</td><td>2</td><td>Health</td></tr>
+    <tr><td>🟠O</td><td><b>Spray Poison</b></td><td>HACK 1 [ICE] · −1 Attack [ICE, perm]</td><td>2</td><td>Health</td></tr>
+    <tr><td>🟢G</td><td><b>Treat Damage</b></td><td>patch 4 [you]</td><td>0</td><td>Defense</td></tr>
+    <tr><td>🔵B</td><td><b>Distribute Bandages</b></td><td>patch 1 [all]</td><td>1</td><td>Defense</td></tr>
+    <tr><td>🟡Y</td><td><b>Practice</b></td><td>+1 Cred [you]</td><td>3</td><td>Experience</td></tr>
+    <tr><td>🟣P</td><td><b>Triage</b></td><td>patch 1 [ally]</td><td>1</td><td>Experience</td></tr>
+  </table>
+  <h2>Category tracks <span style="font-weight:400;color:#888;font-size:11px">(+1 bit of choice / level)</span></h2>
+  <h3>🔴R🟠O Health — +2 max HP / level</h3>
+  <div class="track"><div class="lab">max HP</div>
+    <div class="cell"><div class="c">L1</div><div class="v">6</div></div><div class="cell"><div class="c">L2·2</div><div class="v">8</div></div><div class="cell"><div class="c">L3·4</div><div class="v">10</div></div><div class="cell"><div class="c">L4·8</div><div class="v">12</div></div><div class="cell"><div class="c">L5·16</div><div class="v">14</div></div></div>
+  <h3>🟢G🔵B Defense — +1 Firewall / level</h3>
+  <div class="track"><div class="lab">Firewall</div>
+    <div class="cell"><div class="c">L1</div><div class="v">0</div></div><div class="cell"><div class="c">L2·2</div><div class="v">1</div></div><div class="cell"><div class="c">L3·4</div><div class="v">2</div></div><div class="cell"><div class="c">L4·8</div><div class="v">3</div></div><div class="cell"><div class="c">L5·16</div><div class="v">4</div></div></div>
+  <h3>🟡Y🟣P Experience — +1 Cred bounty / level</h3>
+  <div class="track"><div class="lab">Cred bounty</div>
+    <div class="cell"><div class="c">L1</div><div class="v">+0</div></div><div class="cell"><div class="c">L2·3</div><div class="v">+1</div></div><div class="cell"><div class="c">L3·6</div><div class="v">+2</div></div><div class="cell"><div class="c">L4·12</div><div class="v">+3</div></div><div class="cell"><div class="c">L5·24</div><div class="v">+4</div></div></div>
+</div>
+
+<div class="page">
+  <h2>🔴R🟠O SYSADMIN · Health lanes</h2>
+  <div class="cardgrid">
+    <div class="card"><div class="chd"><span class="skill red">🔴R Acid Vial</span><span class="cat">Health</span></div><div class="lane">Corrosion — firewall-melt</div>
+      <div class="tier"><div class="mk"></div><div class="lv">L2</div><div>HACK 3 [ICE] · T2</div></div><div class="tier"><div class="mk"></div><div class="lv">L3</div><div>HACK 4 [ICE], ignore 1 Firewall · T3</div></div><div class="tier"><div class="mk"></div><div class="lv">L4</div><div>HACK 5 [ICE], ignore 1 Firewall · T3</div></div><div class="tier cap"><div class="mk"></div><div class="lv">L5</div><div>HACK 6 [ICE], shatter Firewall [ICE, perm] — [all] ignore its Firewall, −1 Attack [ICE, perm] · T4</div></div><div class="flavor">Eats armored bosses.</div></div>
+    <div class="card"><div class="chd"><span class="skill orange">🟠O Spray Poison</span><span class="cat">Health</span></div><div class="lane">Plague — perma-sap (signature)</div>
+      <div class="tier"><div class="mk"></div><div class="lv">L2</div><div>HACK 1 [ICE], −1 Attack [ICE, perm] · T2</div></div><div class="tier"><div class="mk"></div><div class="lv">L3</div><div>HACK 2 [ICE], −1 Attack [ICE, perm] · T2</div></div><div class="tier"><div class="mk"></div><div class="lv">L4</div><div>HACK 2 [ICE], −1 Attack [ICE, perm] + Heat 1 [ICE] · T2</div></div><div class="tier cap"><div class="mk"></div><div class="lv">L5</div><div>HACK 3 [ICE], −1 Attack [ICE, perm] + Heat 2 [ICE] · T2</div></div><div class="flavor">Saps the ICE forever.</div></div>
+    <div class="card"><div class="chd"><span class="skill red">🔴R Acid Vial</span><span class="cat">Health</span></div><div class="lane">Caustic — acid</div>
+      <div class="tier"><div class="mk"></div><div class="lv">L2</div><div>HACK 3 [ICE] · T2</div></div><div class="tier"><div class="mk"></div><div class="lv">L3</div><div>HACK 4 [ICE] · T3</div></div><div class="tier"><div class="mk"></div><div class="lv">L4</div><div>HACK 5 [ICE] · T3</div></div><div class="tier cap"><div class="mk"></div><div class="lv">L5</div><div>HACK 6 [ICE] · T4</div></div><div class="flavor">Straight acid damage.</div></div>
+    <div class="card"><div class="chd"><span class="skill orange">🟠O Spray Poison</span><span class="cat">Health</span></div><div class="lane">Overdose — damage</div>
+      <div class="tier"><div class="mk"></div><div class="lv">L2</div><div>HACK 2 [ICE] — or HACK 4 if the ICE is Compromised · T1</div></div><div class="tier"><div class="mk"></div><div class="lv">L3</div><div>HACK 3 [ICE] — or HACK 5 if the ICE is Compromised · T2</div></div><div class="tier"><div class="mk"></div><div class="lv">L4</div><div>HACK 3 [ICE] — or HACK 5 if the ICE is Compromised · T2</div></div><div class="tier cap"><div class="mk"></div><div class="lv">L5</div><div>HACK 4 [ICE] — or HACK 6 if the ICE is Compromised · T3</div></div><div class="flavor">A Sysadmin that hits.</div></div>
+    <div class="card"><div class="chd"><span class="skill red">🔴R Acid Vial</span><span class="cat">Health</span></div><div class="lane">Solvent — debuff</div>
+      <div class="tier"><div class="mk"></div><div class="lv">L2</div><div>HACK 2 [ICE], −1 Attack [ICE, next] · T2</div></div><div class="tier"><div class="mk"></div><div class="lv">L3</div><div>HACK 2 [ICE], −1 Attack [ICE, next] · T2</div></div><div class="tier"><div class="mk"></div><div class="lv">L4</div><div>HACK 3 [ICE], −2 Attack [ICE, next] · T2</div></div><div class="tier cap"><div class="mk"></div><div class="lv">L5</div><div>HACK 4 [ICE], −2 Attack [ICE, next] · T2</div></div><div class="flavor">Chip + soften.</div></div>
+    <div class="card"><div class="chd"><span class="skill orange">🟠O Spray Poison</span><span class="cat">Health</span></div><div class="lane">Miasma — protect aura</div>
+      <div class="tier"><div class="mk"></div><div class="lv">L2</div><div>HACK 1 [ICE], −1 Attack [ICE, perm], +1 Firewall [ally] · T2</div></div><div class="tier"><div class="mk"></div><div class="lv">L3</div><div>−1 Attack [ICE, perm], +2 Firewall [ally] · T2</div></div><div class="tier"><div class="mk"></div><div class="lv">L4</div><div>HACK 2 [ICE], −1 Attack [ICE, perm], +1 Firewall [each ally] · T2</div></div><div class="tier cap"><div class="mk"></div><div class="lv">L5</div><div>−1 Attack [ICE, perm], +2 Firewall [each ally] · T2</div></div><div class="flavor">Sap + team shield.</div></div>
+  </div>
+</div>
+
+<div class="page">
+  <h2>🟢G🔵B SYSADMIN · Defense lanes</h2>
+  <div class="cardgrid">
+    <div class="card"><div class="chd"><span class="skill green">🟢G Treat Damage</span><span class="cat">Defense</span></div><div class="lane">Mender — self-patch</div>
+      <div class="tier"><div class="mk"></div><div class="lv">L2</div><div>patch 5 [you] · T0</div></div><div class="tier"><div class="mk"></div><div class="lv">L3</div><div>patch 6 [you] · T0</div></div><div class="tier"><div class="mk"></div><div class="lv">L4</div><div>patch 7 [you] · T0</div></div><div class="tier cap"><div class="mk"></div><div class="lv">L5</div><div>patch 8 [you] · T0</div></div><div class="flavor">Keep yourself up.</div></div>
+    <div class="card"><div class="chd"><span class="skill blue">🔵B Distribute Bandages</span><span class="cat">Defense</span></div><div class="lane">Triage Field — mass patch (signature)</div>
+      <div class="tier"><div class="mk"></div><div class="lv">L2</div><div>patch 2 [all] · T3</div></div><div class="tier"><div class="mk"></div><div class="lv">L3</div><div>patch 3 [all] · T3</div></div><div class="tier"><div class="mk"></div><div class="lv">L4</div><div>patch 4 [all] · T4</div></div><div class="tier cap"><div class="mk"></div><div class="lv">L5</div><div>patch 5 [all] · T5</div></div><div class="flavor">Tops the whole party.</div></div>
+    <div class="card"><div class="chd"><span class="skill green">🟢G Treat Damage</span><span class="cat">Defense</span></div><div class="lane">Field Surgeon — purge</div>
+      <div class="tier"><div class="mk"></div><div class="lv">L2</div><div>patch 4 [you], purge 1 [you] · T0</div></div><div class="tier"><div class="mk"></div><div class="lv">L3</div><div>patch 5 [you], purge 1 [you] · T0</div></div><div class="tier"><div class="mk"></div><div class="lv">L4</div><div>patch 6 [you], purge 2 [you] · T0</div></div><div class="tier cap"><div class="mk"></div><div class="lv">L5</div><div>patch 7 [you], purge ALL [you] · T0</div></div><div class="flavor">Tech vs DoT/curse.</div></div>
+    <div class="card"><div class="chd"><span class="skill blue">🔵B Distribute Bandages</span><span class="cat">Defense</span></div><div class="lane">Transfuse — move damage</div>
+      <div class="tier"><div class="mk"></div><div class="lv">L2</div><div>patch 4 [ally], take 1 damage [you] · T1</div></div><div class="tier"><div class="mk"></div><div class="lv">L3</div><div>patch 5 [ally], take 1 damage [you] · T2</div></div><div class="tier"><div class="mk"></div><div class="lv">L4</div><div>patch 6 [ally], take 1 damage [you] · T2</div></div><div class="tier cap"><div class="mk"></div><div class="lv">L5</div><div>patch [ally] fully, take 3 damage [you] · T5</div></div><div class="flavor">Soak a teammate's hurt.</div></div>
+    <div class="card"><div class="chd"><span class="skill green">🟢G Treat Damage</span><span class="cat">Defense</span></div><div class="lane">Lifegiver — patch ally</div>
+      <div class="tier"><div class="mk"></div><div class="lv">L2</div><div>patch 5 [ally] · T0</div></div><div class="tier"><div class="mk"></div><div class="lv">L3</div><div>patch 6 [ally] · T0</div></div><div class="tier"><div class="mk"></div><div class="lv">L4</div><div>patch 7 [ally] · T0</div></div><div class="tier cap"><div class="mk"></div><div class="lv">L5</div><div>patch 9 [ally] · T0</div></div><div class="flavor">Big single-target save.</div></div>
+    <div class="card"><div class="chd"><span class="skill blue">🔵B Distribute Bandages</span><span class="cat">Defense</span></div><div class="lane">Ward — team firewall</div>
+      <div class="tier"><div class="mk"></div><div class="lv">L2</div><div>+1 Firewall [each ally], −1 Attack [ICE, next] · T1</div></div><div class="tier"><div class="mk"></div><div class="lv">L3</div><div>+1 Firewall [each ally], −1 Attack [ICE, next] · T1</div></div><div class="tier"><div class="mk"></div><div class="lv">L4</div><div>+2 Firewall [each ally], −1 Attack [ICE, next] · T1</div></div><div class="tier cap"><div class="mk"></div><div class="lv">L5</div><div>+2 Firewall [each ally], −2 Attack [ICE, next] · T1</div></div><div class="flavor">Pre-empt the hit.</div></div>
+  </div>
+</div>
+
+<div class="page">
+  <h2>🟡Y🟣P SYSADMIN · Experience lanes</h2>
+  <div class="cardgrid">
+    <div class="card"><div class="chd"><span class="skill yellow">🟡Y Practice</span><span class="cat">Experience</span></div><div class="lane">Scholar — raw Cred</div>
+      <div class="tier"><div class="mk"></div><div class="lv">L2</div><div>+2 Cred [you] · T3</div></div><div class="tier"><div class="mk"></div><div class="lv">L3</div><div>+3 Cred [you] · T3</div></div><div class="tier"><div class="mk"></div><div class="lv">L4</div><div>+4 Cred [you] · T3</div></div><div class="tier cap"><div class="mk"></div><div class="lv">L5</div><div>+5 Cred [you] · T3</div></div><div class="flavor">Engine fuel.</div></div>
+    <div class="card"><div class="chd"><span class="skill purple">🟣P Triage</span><span class="cat">Experience</span></div><div class="lane">First Aid — ally patch</div>
+      <div class="tier"><div class="mk"></div><div class="lv">L2</div><div>patch 3 [ally] — or patch 5 if that ally shares your Trace · T3</div></div><div class="tier"><div class="mk"></div><div class="lv">L3</div><div>patch 4 [ally] — or patch 6 if that ally shares your Trace · T3</div></div><div class="tier"><div class="mk"></div><div class="lv">L4</div><div>patch 4 [ally] — or patch 6 if that ally shares your Trace · T3</div></div><div class="tier cap"><div class="mk"></div><div class="lv">L5</div><div>patch 7 [ally] — or patch 9 if that ally shares your Trace · T3</div></div><div class="flavor">Cheap ally save.</div></div>
+    <div class="card"><div class="chd"><span class="skill yellow">🟡Y Practice</span><span class="cat">Experience</span></div><div class="lane">Meditate — Cred safely</div>
+      <div class="tier"><div class="mk"></div><div class="lv">L2</div><div>+2 Cred [you] · T1</div></div><div class="tier"><div class="mk"></div><div class="lv">L3</div><div>+2 Cred [you], patch 1 [you] · T0</div></div><div class="tier"><div class="mk"></div><div class="lv">L4</div><div>+3 Cred [you], patch 2 [you] · T0</div></div><div class="tier cap"><div class="mk"></div><div class="lv">L5</div><div>+4 Cred [you], patch 3 [you] · T0</div></div><div class="flavor">Earn, no aggro.</div></div>
+    <div class="card"><div class="chd"><span class="skill purple">🟣P Triage</span><span class="cat">Experience</span></div><div class="lane">Stabilize — patch + purge</div>
+      <div class="tier"><div class="mk"></div><div class="lv">L2</div><div>patch 2 [ally], purge 1 [ally] · T1</div></div><div class="tier"><div class="mk"></div><div class="lv">L3</div><div>patch 3 [ally], purge 1 [ally] · T1</div></div><div class="tier"><div class="mk"></div><div class="lv">L4</div><div>patch 4 [ally], purge 2 [ally] · T1</div></div><div class="tier cap"><div class="mk"></div><div class="lv">L5</div><div>patch 5 [ally], purge ALL [ally] · T1</div></div><div class="flavor">Purge a teammate.</div></div>
+    <div class="card"><div class="chd"><span class="skill yellow">🟡Y Practice</span><span class="cat">Experience</span></div><div class="lane">Field Notes — Cred + control</div>
+      <div class="tier"><div class="mk"></div><div class="lv">L2</div><div>+2 Cred [you], +1 Firewall [ally] · T3</div></div><div class="tier"><div class="mk"></div><div class="lv">L3</div><div>+2 Cred [you], −1 Attack [ICE, next] · T3</div></div><div class="tier"><div class="mk"></div><div class="lv">L4</div><div>+3 Cred [you], −2 Attack [ICE, next] · T3</div></div><div class="tier cap"><div class="mk"></div><div class="lv">L5</div><div>+4 Cred [you], −3 Attack [ICE, next] · T3</div></div><div class="flavor">Earn AND blunt.</div></div>
+    <div class="card"><div class="chd"><span class="skill purple">🟣P Triage</span><span class="cat">Experience</span></div><div class="lane">Inspire Recovery — patch + Cred</div>
+      <div class="tier"><div class="mk"></div><div class="lv">L2</div><div>patch 2 [ally], +1 Cred [ally] · T3</div></div><div class="tier"><div class="mk"></div><div class="lv">L3</div><div>patch 3 [ally], +1 Cred [ally] · T3</div></div><div class="tier"><div class="mk"></div><div class="lv">L4</div><div>patch 4 [ally], +2 Cred [ally] · T3</div></div><div class="tier cap"><div class="mk"></div><div class="lv">L5</div><div>patch 5 [ally], +2 Cred [ally] · T3</div></div><div class="flavor">Patch + fund at once.</div></div>
+  </div>
+</div>
+
+<!-- ===== SNIPER ===== -->
+<div class="page">
+  <h1>SNIPER <span style="font-size:13px;color:#888">— damage suppression / lockdown control · base HP 7</span></h1>
+  <p class="sub">Blunts incoming damage and buys time off the lockdown clock. Build it toward suppression, a risk/reward time-buy (Provoke), or a low-trace control sniper.</p>
+  <h2>Level-1 base kit</h2>
+  <table class="sheet-kit">
+    <tr><th></th><th>Skill</th><th>Effect (L1)</th><th>Trace</th><th>Category</th></tr>
+    <tr><td>🔴R</td><td><b>Bow</b></td><td>HACK 2 [ICE]</td><td>2</td><td>Health</td></tr>
+    <tr><td>🟠O</td><td><b>Envenom</b></td><td>HACK 1 [ICE] · −1 Attack [ICE, round]</td><td>3</td><td>Health</td></tr>
+    <tr><td>🟢G</td><td><b>Treat Damage</b></td><td>patch 4 [you]</td><td>0</td><td>Defense</td></tr>
+    <tr><td>🔵B</td><td><b>Provoke</b></td><td>Lockdown +1 · +2 Attack [ICE, perm] (drawback)</td><td>4</td><td>Defense</td></tr>
+    <tr><td>🟡Y</td><td><b>Practice</b></td><td>+1 Cred [you]</td><td>3</td><td>Experience</td></tr>
+    <tr><td>🟣P</td><td><b>Ensnare</b></td><td>−1 Attack [ICE, round]</td><td>1</td><td>Experience</td></tr>
+  </table>
+  <div class="note" style="margin-top:4px"><b>Provoke note:</b> Lockdown +1 buys the party a round; the drawback permanently raises the ICE's Attack — leveling Provoke shrinks (then removes) that drawback.</div>
+  <h2>Category tracks <span style="font-weight:400;color:#888;font-size:11px">(+1 bit of choice / level)</span></h2>
+  <h3>🔴R🟠O Health — +2 max HP / level</h3>
+  <div class="track"><div class="lab">max HP</div>
+    <div class="cell"><div class="c">L1</div><div class="v">7</div></div><div class="cell"><div class="c">L2·2</div><div class="v">9</div></div><div class="cell"><div class="c">L3·4</div><div class="v">11</div></div><div class="cell"><div class="c">L4·8</div><div class="v">13</div></div><div class="cell"><div class="c">L5·16</div><div class="v">15</div></div></div>
+  <h3>🟢G🔵B Defense — +1 Firewall / level</h3>
+  <div class="track"><div class="lab">Firewall</div>
+    <div class="cell"><div class="c">L1</div><div class="v">0</div></div><div class="cell"><div class="c">L2·2</div><div class="v">1</div></div><div class="cell"><div class="c">L3·4</div><div class="v">2</div></div><div class="cell"><div class="c">L4·8</div><div class="v">3</div></div><div class="cell"><div class="c">L5·16</div><div class="v">4</div></div></div>
+  <h3>🟡Y🟣P Experience — +1 Cred bounty / level</h3>
+  <div class="track"><div class="lab">Cred bounty</div>
+    <div class="cell"><div class="c">L1</div><div class="v">+0</div></div><div class="cell"><div class="c">L2·3</div><div class="v">+1</div></div><div class="cell"><div class="c">L3·6</div><div class="v">+2</div></div><div class="cell"><div class="c">L4·12</div><div class="v">+3</div></div><div class="cell"><div class="c">L5·24</div><div class="v">+4</div></div></div>
+</div>
+
+<div class="page">
+  <h2>🔴R🟠O SNIPER · Health lanes</h2>
+  <div class="cardgrid">
+    <div class="card"><div class="chd"><span class="skill red">🔴R Bow</span><span class="cat">Health</span></div><div class="lane">Marksman — damage</div>
+      <div class="tier"><div class="mk"></div><div class="lv">L2</div><div>HACK 3 [ICE] · T2</div></div><div class="tier"><div class="mk"></div><div class="lv">L3</div><div>HACK 4 [ICE] · T2</div></div><div class="tier"><div class="mk"></div><div class="lv">L4</div><div>HACK 5 [ICE], ignore 1 Firewall · T2</div></div><div class="tier cap"><div class="mk"></div><div class="lv">L5</div><div>HACK 6 [ICE], ignore 2 Firewall · T2</div></div><div class="flavor">Steady ranged damage.</div></div>
+    <div class="card"><div class="chd"><span class="skill orange">🟠O Envenom</span><span class="cat">Health</span></div><div class="lane">Toxic Arrow — suppress (signature)</div>
+      <div class="tier"><div class="mk"></div><div class="lv">L2</div><div>HACK 2 [ICE], −1 Attack [ICE, round] · T3</div></div><div class="tier"><div class="mk"></div><div class="lv">L3</div><div>HACK 2 [ICE], −2 Attack [ICE, round] · T3</div></div><div class="tier"><div class="mk"></div><div class="lv">L4</div><div>HACK 3 [ICE], −2 Attack [ICE, round] · T3</div></div><div class="tier cap"><div class="mk"></div><div class="lv">L5</div><div>HACK 4 [ICE], −3 Attack [ICE, round] · T3</div></div><div class="flavor">Shrinks the big hit.</div></div>
+    <div class="card"><div class="chd"><span class="skill red">🔴R Bow</span><span class="cat">Health</span></div><div class="lane">Piercing Shot — Heat</div>
+      <div class="tier"><div class="mk"></div><div class="lv">L2</div><div>HACK 3 [ICE] + Heat 1 [ICE] · T2</div></div><div class="tier"><div class="mk"></div><div class="lv">L3</div><div>HACK 3 [ICE] + Heat 2 [ICE] · T2</div></div><div class="tier"><div class="mk"></div><div class="lv">L4</div><div>HACK 4 [ICE] + Heat 2 [ICE] · T2</div></div><div class="tier cap"><div class="mk"></div><div class="lv">L5</div><div>HACK 5 [ICE] + Heat 3 [ICE] · T2</div></div><div class="flavor">Damage-over-time.</div></div>
+    <div class="card"><div class="chd"><span class="skill orange">🟠O Envenom</span><span class="cat">Health</span></div><div class="lane">Hemotoxin — perma-down</div>
+      <div class="tier"><div class="mk"></div><div class="lv">L2</div><div>HACK 1 [ICE], −1 Attack [ICE, perm] · T3</div></div><div class="tier"><div class="mk"></div><div class="lv">L3</div><div>HACK 2 [ICE], −1 Attack [ICE, perm] · T3</div></div><div class="tier"><div class="mk"></div><div class="lv">L4</div><div>HACK 2 [ICE], −1 Attack [ICE, perm], −1 Attack [ICE, round] · T3</div></div><div class="tier cap"><div class="mk"></div><div class="lv">L5</div><div>HACK 3 [ICE], −1 Attack [ICE, perm], −2 Attack [ICE, round] · T3</div></div><div class="flavor">Permanently weakens it.</div></div>
+    <div class="card"><div class="chd"><span class="skill red">🔴R Bow</span><span class="cat">Health</span></div><div class="lane">Snipe — safe high-value</div>
+      <div class="tier"><div class="mk"></div><div class="lv">L2</div><div>HACK 3 [ICE] · T1</div></div><div class="tier"><div class="mk"></div><div class="lv">L3</div><div>HACK 4 [ICE] · T1</div></div><div class="tier"><div class="mk"></div><div class="lv">L4</div><div>HACK 5 [ICE] · T1</div></div><div class="tier cap"><div class="mk"></div><div class="lv">L5</div><div>HACK 6 [ICE] · T0</div></div><div class="flavor">The low-trace carry.</div></div>
+    <div class="card"><div class="chd"><span class="skill orange">🟠O Envenom</span><span class="cat">Health</span></div><div class="lane">Crippling Shot — suppress + DoT</div>
+      <div class="tier"><div class="mk"></div><div class="lv">L2</div><div>HACK 1 [ICE], −1 Attack [ICE, round], Heat 1 [ICE] · T3</div></div><div class="tier"><div class="mk"></div><div class="lv">L3</div><div>HACK 2 [ICE], −1 Attack [ICE, round], Heat 2 [ICE] · T3</div></div><div class="tier"><div class="mk"></div><div class="lv">L4</div><div>HACK 2 [ICE], −2 Attack [ICE, round], Heat 2 [ICE] · T3</div></div><div class="tier cap"><div class="mk"></div><div class="lv">L5</div><div>HACK 3 [ICE], −2 Attack [ICE, round], Heat 3 [ICE] · T3</div></div><div class="flavor">Soften + heat.</div></div>
+  </div>
+</div>
+
+<div class="page">
+  <h2>🟢G🔵B SNIPER · Defense lanes</h2>
+  <div class="cardgrid">
+    <div class="card"><div class="chd"><span class="skill green">🟢G Treat Damage</span><span class="cat">Defense</span></div><div class="lane">Mender — self-patch</div>
+      <div class="tier"><div class="mk"></div><div class="lv">L2</div><div>patch 5 [you] · T0</div></div><div class="tier"><div class="mk"></div><div class="lv">L3</div><div>patch 6 [you] · T0</div></div><div class="tier"><div class="mk"></div><div class="lv">L4</div><div>patch 7 [you] · T0</div></div><div class="tier cap"><div class="mk"></div><div class="lv">L5</div><div>patch 9 [you] · T0</div></div><div class="flavor">Stay in the fight.</div></div>
+    <div class="card"><div class="chd"><span class="skill blue">🔵B Provoke</span><span class="cat">Defense</span></div><div class="lane">Goad — time-buy (signature)</div>
+      <div class="tier"><div class="mk"></div><div class="lv">L2</div><div>Lockdown +1, +2 Attack [ICE, perm] · T4</div></div><div class="tier"><div class="mk"></div><div class="lv">L3</div><div>Lockdown +1, +1 Attack [ICE, perm] · T4</div></div><div class="tier"><div class="mk"></div><div class="lv">L4</div><div>Lockdown +1, +1 Attack [ICE, perm] · T4</div></div><div class="tier cap"><div class="mk"></div><div class="lv">L5</div><div>Lockdown +1, NO drawback · T4</div></div><div class="flavor">Leveling removes the cost.</div></div>
+    <div class="card"><div class="chd"><span class="skill green">🟢G Treat Damage</span><span class="cat">Defense</span></div><div class="lane">Field Dressing — purge</div>
+      <div class="tier"><div class="mk"></div><div class="lv">L2</div><div>patch 4 [you], purge 1 [you] · T0</div></div><div class="tier"><div class="mk"></div><div class="lv">L3</div><div>patch 5 [you], purge 1 [you] · T0</div></div><div class="tier"><div class="mk"></div><div class="lv">L4</div><div>patch 6 [you], purge 2 [you] · T0</div></div><div class="tier cap"><div class="mk"></div><div class="lv">L5</div><div>patch 7 [you], purge ALL [you] · T0</div></div><div class="flavor">Tech vs DoT.</div></div>
+    <div class="card"><div class="chd"><span class="skill blue">🔵B Provoke</span><span class="cat">Defense</span></div><div class="lane">Hold the Line — tank taunt</div>
+      <div class="tier"><div class="mk"></div><div class="lv">L2</div><div>Bait, +2 Firewall [you] · T5</div></div><div class="tier"><div class="mk"></div><div class="lv">L3</div><div>Bait, +2 Firewall [you] · T5</div></div><div class="tier"><div class="mk"></div><div class="lv">L4</div><div>Bait, +3 Firewall [you] · T5</div></div><div class="tier cap"><div class="mk"></div><div class="lv">L5</div><div>Bait, +3 Firewall [you], +1 Firewall [each ally] · T5</div></div><div class="flavor">Becomes the wall.</div></div>
+    <div class="card"><div class="chd"><span class="skill green">🟢G Treat Damage</span><span class="cat">Defense</span></div><div class="lane">Camouflage — patch + evade</div>
+      <div class="tier"><div class="mk"></div><div class="lv">L2</div><div>patch 4 [you], +1 Firewall [you] · T0</div></div><div class="tier"><div class="mk"></div><div class="lv">L3</div><div>patch 5 [you], +2 Firewall [you] · T0</div></div><div class="tier"><div class="mk"></div><div class="lv">L4</div><div>patch 6 [you], +2 Firewall [you] · T0</div></div><div class="tier cap"><div class="mk"></div><div class="lv">L5</div><div>patch 7 [you], ignore next hit [you] · T0</div></div><div class="flavor">Patch + slip the blow.</div></div>
+    <div class="card"><div class="chd"><span class="skill blue">🔵B Provoke</span><span class="cat">Defense</span></div><div class="lane">Disrupt — clean time-buy</div>
+      <div class="tier"><div class="mk"></div><div class="lv">L2</div><div>Lockdown +1, −1 Attack [ICE, next] · T4</div></div><div class="tier"><div class="mk"></div><div class="lv">L3</div><div>Lockdown +1, −2 Attack [ICE, next] · T4</div></div><div class="tier"><div class="mk"></div><div class="lv">L4</div><div>Lockdown +1, −2 Attack [ICE, next], +1 Firewall [ally] · T4</div></div><div class="tier cap"><div class="mk"></div><div class="lv">L5</div><div>Lockdown +1, −3 Attack [ICE, next] · T4</div></div><div class="flavor">Buy time, no self-harm.</div></div>
+  </div>
+</div>
+
+<div class="page">
+  <h2>🟡Y🟣P SNIPER · Experience lanes</h2>
+  <div class="cardgrid">
+    <div class="card"><div class="chd"><span class="skill yellow">🟡Y Practice</span><span class="cat">Experience</span></div><div class="lane">Scholar — raw Cred</div>
+      <div class="tier"><div class="mk"></div><div class="lv">L2</div><div>+2 Cred [you] · T3</div></div><div class="tier"><div class="mk"></div><div class="lv">L3</div><div>+3 Cred [you] · T3</div></div><div class="tier"><div class="mk"></div><div class="lv">L4</div><div>+4 Cred [you] · T3</div></div><div class="tier cap"><div class="mk"></div><div class="lv">L5</div><div>+5 Cred [you] · T3</div></div><div class="flavor">Engine fuel.</div></div>
+    <div class="card"><div class="chd"><span class="skill purple">🟣P Ensnare</span><span class="cat">Experience</span></div><div class="lane">Trap — suppress (signature, low trace)</div>
+      <div class="tier"><div class="mk"></div><div class="lv">L2</div><div>−1 Attack [ICE, round] · T1</div></div><div class="tier"><div class="mk"></div><div class="lv">L3</div><div>−2 Attack [ICE, round] · T1</div></div><div class="tier"><div class="mk"></div><div class="lv">L4</div><div>−2 Attack [ICE, round], Lockdown +1 · T1</div></div><div class="tier cap"><div class="mk"></div><div class="lv">L5</div><div>−3 Attack [ICE, round], Lockdown +1 · T1</div></div><div class="flavor">Soften + buy time, safely.</div></div>
+    <div class="card"><div class="chd"><span class="skill yellow">🟡Y Practice</span><span class="cat">Experience</span></div><div class="lane">Meditate — Cred safely</div>
+      <div class="tier"><div class="mk"></div><div class="lv">L2</div><div>+2 Cred [you] · T1</div></div><div class="tier"><div class="mk"></div><div class="lv">L3</div><div>+2 Cred [you], patch 1 [you] · T0</div></div><div class="tier"><div class="mk"></div><div class="lv">L4</div><div>+3 Cred [you], patch 2 [you] · T0</div></div><div class="tier cap"><div class="mk"></div><div class="lv">L5</div><div>+4 Cred [you], patch 3 [you] · T0</div></div><div class="flavor">Earn, no aggro.</div></div>
+    <div class="card"><div class="chd"><span class="skill purple">🟣P Ensnare</span><span class="cat">Experience</span></div><div class="lane">Snare Shot — debuff + chip</div>
+      <div class="tier"><div class="mk"></div><div class="lv">L2</div><div>HACK 1 [ICE], −1 Attack [ICE, round] · T1</div></div><div class="tier"><div class="mk"></div><div class="lv">L3</div><div>HACK 2 [ICE], −1 Attack [ICE, round] · T1</div></div><div class="tier"><div class="mk"></div><div class="lv">L4</div><div>HACK 2 [ICE], −2 Attack [ICE, round] · T1</div></div><div class="tier cap"><div class="mk"></div><div class="lv">L5</div><div>HACK 3 [ICE], −2 Attack [ICE, round] · T1</div></div><div class="flavor">Chip while suppressing.</div></div>
+    <div class="card"><div class="chd"><span class="skill yellow">🟡Y Practice</span><span class="cat">Experience</span></div><div class="lane">Scout — Cred + intel</div>
+      <div class="tier"><div class="mk"></div><div class="lv">L2</div><div>+2 Cred [you], +1 Firewall [ally] · T3</div></div><div class="tier"><div class="mk"></div><div class="lv">L3</div><div>+2 Cred [you], −1 Attack [ICE, next] · T3</div></div><div class="tier"><div class="mk"></div><div class="lv">L4</div><div>+3 Cred [you], −2 Attack [ICE, next] · T3</div></div><div class="tier cap"><div class="mk"></div><div class="lv">L5</div><div>+4 Cred [you], −3 Attack [ICE, next] · T3</div></div><div class="flavor">Earn AND blunt.</div></div>
+    <div class="card"><div class="chd"><span class="skill purple">🟣P Ensnare</span><span class="cat">Experience</span></div><div class="lane">Hobble — suppress + DoT</div>
+      <div class="tier"><div class="mk"></div><div class="lv">L2</div><div>−1 Attack [ICE, round], Heat 1 [ICE] · T1</div></div><div class="tier"><div class="mk"></div><div class="lv">L3</div><div>−1 Attack [ICE, round], Heat 2 [ICE] · T1</div></div><div class="tier"><div class="mk"></div><div class="lv">L4</div><div>−2 Attack [ICE, round], Heat 2 [ICE] · T1</div></div><div class="tier cap"><div class="mk"></div><div class="lv">L5</div><div>−2 Attack [ICE, round], Heat 3 [ICE] · T1</div></div><div class="flavor">Soften + heat, safely.</div></div>
+  </div>
+</div>
+
+<!-- ===== INTERIM MONSTERS (4-player) ===== -->
+<div class="page">
+  <h1>Interim Gauntlet <span style="font-size:13px;color:#888">— 5 fights, statted for a 4-player party</span></h1>
+  <p class="sub">Play-now placeholder while the full 60-ICE set is built. HP keeps the v0.7 curve (pacing tested OK) — the whole difficulty fix is in <b>Attack + abilities</b>. The arc is emotional: <b>1</b> lulls them (feels easy), <b>2</b> teases one ability, <b>3</b> is a <b>wall</b> that leaves them bloodied, then <b>4–5 turn on the Taxes</b> — threat that scales off whatever the party upgraded, so they can't out-level it. ❤ Health · 🗡 Attack · ▲ Lockdown. Strawman numbers — tune on the table.</p>
+
+  <div class="mcard"><div class="mn">Watchdog</div><div style="font-size:9px;color:#888;text-transform:uppercase">Fight 1 · the lull</div><div class="mstat"><span>❤ 24</span><span>🗡 7</span><span>▲ 4</span></div><p style="font-size:10px">No ability — learn the loop + first level-up. <i>Built to feel easy — let them believe the system is this gentle.</i></p><p style="font-size:11px;font-weight:700;color:var(--yellow)">Bounty: +3 Cred each</p></div>
+  <div class="mcard"><div class="mn">Packet Sniffer</div><div style="font-size:9px;color:#888;text-transform:uppercase">Fight 2 · first taste</div><div class="mstat"><span>❤ 33</span><span>🗡 9</span><span>▲ 4</span></div><p style="font-size:10px"><b>Packet Injection:</b> also attacks the trace tier just below the highest. A gentle "oh — ICE DO things"; teaches trace-spread without really hurting.</p><p style="font-size:11px;font-weight:700;color:var(--yellow)">Bounty: +4 Cred each</p></div>
+  <div class="mcard"><div class="mn">Polymorphic Virus <span style="font-size:9px;color:var(--orange)">⚠ WALL</span></div><div style="font-size:9px;color:#888;text-transform:uppercase">Fight 3 · the gut-punch</div><div class="mstat"><span>❤ 46</span><span>🗡 11</span><span>▲ 4</span></div><p style="font-size:10px"><b>Thorns</b> (first attacker each round gains 2 damage) <b>+ Malware</b> (round-end: highest-trace player gains 1 dead bit until purged/Rested). Two classics stacked under an 11 hit — they should <b>win but limp out heavily wounded.</b> This is the fight that manufactures the desperation for 4–5.</p><p style="font-size:11px;font-weight:700;color:var(--yellow)">Bounty: +5 Cred each</p></div>
+  <div class="mcard"><div class="mn">Countermeasure <span style="font-size:9px;color:var(--red)">⛓ TAX</span></div><div style="font-size:9px;color:#888;text-transform:uppercase">Fight 4 · the curve</div><div class="mstat"><span>❤ 54</span><span>🗡 12 +Firewall</span><span>▲ 4</span></div><p style="font-size:10px"><b>Firewall Tithe:</b> Attack = 12 + <b>the party's total Firewall</b> (you still subtract your own when hit). Walking in wounded, you <b>crave</b> defense — but every point of Firewall arms it. Go light, dilute, suppress. Built to feel desperate.</p><p style="font-size:11px;font-weight:700;color:var(--yellow)">Bounty: +6 Cred each</p></div>
+  <div class="mcard"><div class="mn">Total System Crash <span style="font-size:9px;color:var(--red)">★ BOSS · TAX</span></div><div style="font-size:9px;color:#888;text-transform:uppercase">Fight 5 · the squeeze</div><div class="mstat"><span>❤ 64</span><span>🗡 7 / 2×P</span><span>▲ 5</span></div><p style="font-size:10px"><b>System Flood:</b> no single attack — <b>EVERY player</b> takes the <b>higher of 7 or 2× their Trace</b> as a separate hit (Firewall applies; <b>Un-splittable</b> — Proxies and trace-ties do nothing). Nobody tanks for free: a +3 shield only chips it to 4, low trace still eats the 7 floor, and the no-Firewall cannon eats the whole 7+ raw. <b>Rising Load:</b> the floor climbs <b>+2 each round</b> (7→9→11…) — kill it fast or drown.</p><p style="font-size:11px;font-weight:700;color:var(--red)">Beat it → you WIN.</p></div>
+
+  <div class="note" style="margin-top:6px"><b>Tax bench</b> (swap-ins &amp; future fights — each taxes one thing the party maximizes): <b>Mind Tithe</b> — Attack += ½ the party's <i>unspent</i> Cred (leveling spends Cred, so cash in before you wake it; the signature NETDIVE tax). <b>Soul Tithe</b> — its HP grows by the <i>net</i> damage it deals (punishes patch-tanking; a DPS check). <b>Proxy Tithe</b> — +2 Attack per Proxy in play. <b>Lockdown Tithe</b> — +2 permanent Attack each time you raise Lockdown.</div>
+
+  <h2>Lag-test agenda (run these builds)</h2>
+  <ol style="font-size:10.5px">
+    <li><b>Normal:</b> each player builds to their class fantasy. Baseline.</li>
+    <li><b>Weird:</b> deliberately take the UNCHOSEN lanes (Heat BruteForce, raw-damage Sysadmin/Spoofer, tank Sniper via Hold-the-Line) — are they viable, or traps?</li>
+    <li><b>Extreme:</b> everyone dumps into ONE category (all-Experience, or all-Health) — does the economy or a single lane break?</li>
+    <li><b>Co-op gap:</b> can a BruteForce ignore Defense entirely and survive on the team? Should Defense ever be skipped?</li>
+    <li><b>The arc:</b> does fight 3 leave the party genuinely bloodied (win-but-hurt), so fight 4 feels desperate? If they stroll into 4 healthy, raise 3's attack/abilities.</li>
+    <li><b>Tax check:</b> do fights 4–5 force a build change, or can a mono-build (all-Firewall turtle, all-Cred engine) still brute-force them? The Tithes should punish exactly the thing that build over-invested in.</li>
+  </ol>
+  <p style="font-size:9px;color:#999;margin-top:8px">NETDIVE v1.0 · 4 classes × full L1–L5 trees · 4-player · strawman numbers. Full 60-ICE set = next phase.</p>
+</div>
+
+</body>
+</html>

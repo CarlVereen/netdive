@@ -1,0 +1,895 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>NETDIVE — ICE Tracker</title>
+<style>
+  :root{
+    --bg:#15171c; --panel:#1e2128; --panel2:#262a33; --line:#333845;
+    --ink:#e8eaed; --dim:#9aa0ab; --accent:#e0a83c;
+    --red:#e05a4d; --orange:#e08a3c; --green:#3cc46a; --blue:#4aa3e0;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  body{margin:0; background:var(--bg); color:var(--ink);
+    font:15px/1.45 -apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif; padding-bottom:96px;}
+  .wrap{max-width:560px; margin:0 auto; padding:10px;}
+  .muted{color:var(--dim);} .hint{color:var(--dim);}
+
+  .topbar{display:flex; gap:8px; align-items:center; margin-bottom:8px;}
+  select{background:var(--panel); color:var(--ink); border:1px solid var(--line);
+    border-radius:9px; padding:9px; font-size:14px; font-weight:700;}
+  .topbar>select{flex:1;}
+  .navlink{font-size:11px; color:var(--accent); text-decoration:none; border:1px solid var(--line);
+    border-radius:8px; padding:8px 10px; white-space:nowrap;}
+
+  /* campaign bar — the rolled ICE per level */
+  .campaign{display:flex; flex-wrap:wrap; gap:6px; align-items:stretch; margin-bottom:9px;}
+  .lvchip{display:flex; align-items:center; gap:6px; background:var(--panel); border:1px solid var(--line);
+    border-radius:9px; padding:4px 5px 4px 8px;}
+  .lvchip.active{border-color:var(--accent); box-shadow:0 0 0 1px var(--accent) inset;}
+  .lvchip .lv{font-size:8px; color:var(--dim); text-transform:uppercase; letter-spacing:.5px;}
+  .lvchip .nm{font-size:11px; font-weight:700; cursor:pointer; max-width:120px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .lvchip.active .nm{color:var(--accent);}
+  .lvchip .rr{width:24px;height:24px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:12px;line-height:1;cursor:pointer;}
+  .rollall{font-size:11px; color:var(--accent); background:none; border:1px solid var(--accent);
+    border-radius:9px; padding:6px 11px; cursor:pointer; white-space:nowrap; font-weight:700;}
+
+  /* time keeper */
+  .timerbar{display:flex; align-items:center; gap:8px; background:var(--panel); border:1px solid var(--line);
+    border-radius:10px; padding:6px 10px; margin-bottom:9px;}
+  .timerbar .tleft{flex:1; display:flex; flex-direction:column; line-height:1.15;}
+  .timerbar .tval{font-size:19px; font-weight:800; font-variant-numeric:tabular-nums; letter-spacing:.5px;}
+  .timerbar .tval.run{color:var(--green);}
+  .timerbar .tlbl{font-size:8px; color:var(--dim); text-transform:uppercase; letter-spacing:.5px;}
+  .tbtn{font-size:12px; font-weight:700; color:var(--ink); background:var(--panel2); border:1px solid var(--line);
+    border-radius:8px; padding:8px 12px; cursor:pointer; white-space:nowrap;}
+  .tbtn.run{border-color:var(--orange); color:var(--orange);}
+  .tbtn.ghost{color:var(--dim); padding:8px 10px;}
+  .resetall{font-size:11px; color:var(--red); background:none; border:1px solid var(--red); border-radius:8px;
+    padding:5px 12px; cursor:pointer; margin-top:4px; margin-left:8px;}
+
+  /* sticky ICE bar (top) */
+  .monbar{position:sticky; top:0; z-index:20; background:var(--panel); border:1px solid var(--accent);
+    border-radius:11px; padding:8px 9px; margin-bottom:9px; box-shadow:0 4px 14px #0008;}
+  .monbar .mtop{display:flex; align-items:baseline; gap:7px; margin-bottom:6px;}
+  .monbar .mn{font-size:15px; font-weight:800;} .monbar .mt{font-size:9px; color:var(--dim); text-transform:uppercase; letter-spacing:.5px;}
+  .monbar .badge{font-size:9px; color:var(--red); font-weight:800;}
+  .bloodied{font-size:9px; font-weight:800; color:#fff; background:var(--red); border-radius:5px; padding:1px 6px; letter-spacing:.3px;}
+  .editv{cursor:pointer;} .editv:hover{text-decoration:underline dotted; opacity:.85;}
+  .mrow{display:flex; gap:6px; align-items:stretch;}
+  .mstat{flex:1; background:var(--panel2); border:1px solid var(--line); border-radius:8px; padding:4px 3px; text-align:center; position:relative;}
+  .mstat .v{font-size:17px; font-weight:800; line-height:1.15;}
+  .mstat .l{font-size:8px; color:var(--dim); text-transform:uppercase; letter-spacing:.5px;}
+  .mstat.warn{border-color:var(--red);}
+  .stp{display:flex; gap:3px; justify-content:center; margin-top:2px;}
+  .stp button{width:22px;height:22px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:14px;line-height:1;cursor:pointer;}
+  .hpbar{height:5px;background:var(--bg);border-radius:3px;margin-top:4px;overflow:hidden;}
+  .hpbar .f{height:100%;}
+  .mability{font-size:11px; color:var(--dim); margin-top:7px; line-height:1.4;}
+  .mability b{color:var(--accent);}
+
+  .sec-title{font-size:11px; text-transform:uppercase; letter-spacing:1px; color:var(--dim); margin:12px 4px 6px;}
+  .sec-title .sub{text-transform:none; letter-spacing:0; font-weight:400;}
+
+  /* character turn cards */
+  .ccard{background:var(--panel); border:1px solid var(--line); border-radius:11px; padding:9px 10px; margin-bottom:8px;}
+  .ccard.down{opacity:.6; border-style:dashed;}
+  .chead{display:flex; align-items:center; gap:8px;}
+  .cnm{font-size:15px; font-weight:800; flex:1;}
+  .chp{font-size:13px; font-weight:800;} .chp.low{color:var(--red);} .chp.ok{color:var(--green);}
+  .cdown{font-size:9px; font-weight:800; color:var(--red); border:1px solid var(--red); border-radius:5px; padding:1px 6px;}
+  .crep{font-size:11px; color:var(--accent); background:none; border:1px solid var(--line); border-radius:7px; padding:5px 8px; cursor:pointer; white-space:nowrap;}
+  .cmore{font-size:14px; color:var(--dim); background:none; border:1px solid var(--line); border-radius:7px; padding:5px 9px; cursor:pointer;}
+
+  .prow{display:flex; align-items:center; gap:8px; margin-top:8px;}
+  .plab{font-size:10px; color:var(--dim); text-transform:uppercase; letter-spacing:.5px; width:34px;}
+  .perilset{display:flex; align-items:center; gap:6px; flex-wrap:wrap;}
+  .pbtn{width:38px;height:38px;border-radius:9px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);font-size:16px;font-weight:800;cursor:pointer;line-height:1;}
+  .pbtn.on{background:var(--accent);color:#111;border-color:var(--accent);}
+  .stealthset{display:flex; align-items:center; gap:8px;}
+  .stealthset .stval{font-size:16px; font-weight:800; min-width:16px; text-align:center;}
+  .stealthset .eff{font-size:11px; color:var(--green); font-weight:700;}
+  .stealthset .loud{color:var(--red); font-weight:800; font-size:9px; border:1px solid var(--red); border-radius:4px; padding:0 4px; margin-left:2px;}
+
+  .upwrap{margin-top:10px;}
+  .upchip{display:inline-flex; align-items:center; gap:6px; background:var(--panel2); border:1px solid var(--accent);
+    border-radius:8px; padding:6px 9px; font-size:11.5px; font-weight:700; margin:0 5px 5px 0;}
+  .upedit{margin-top:7px; border:1px solid var(--line); border-radius:9px; padding:8px; background:#1a1d24;}
+  .uprowsel{display:flex; gap:5px; flex-wrap:wrap; margin-bottom:7px;}
+  .pairs{display:flex; flex-direction:column; gap:5px;}
+  .pairbtn{text-align:left; background:var(--panel2); border:1px solid var(--line); border-radius:8px;
+    padding:8px 10px; color:var(--ink); font-size:11.5px; cursor:pointer; line-height:1.45;}
+  .pairbtn b{color:var(--accent);}
+  .nbox{width:54px; background:var(--panel2); color:var(--ink); border:1px solid var(--line); border-radius:7px; padding:8px 2px; text-align:center; font-size:17px; font-weight:700;}
+
+  .cmorerow{margin-top:9px; padding-top:9px; border-top:1px solid var(--line); display:none;}
+  .ccard.open .cmorerow{display:block;}
+  .fgrid{display:flex; flex-wrap:wrap; gap:7px 10px;}
+  .fld{display:flex; align-items:center; gap:5px;}
+  .fld label{font-size:10.5px; color:var(--dim);}
+  .fld .sm{width:42px; background:var(--panel2); color:var(--ink); border:1px solid var(--line); border-radius:6px; padding:6px 2px; text-align:center; font-size:14px;}
+  .togg{font-size:10px; color:var(--dim); border:1px solid var(--line); border-radius:12px; padding:4px 8px; cursor:pointer; background:var(--panel2);}
+  .togg.on{background:var(--accent); color:#111; border-color:var(--accent); font-weight:700;}
+  .giverow{display:flex; gap:6px; align-items:center; flex-wrap:wrap; margin-top:7px;}
+  .giverow select{padding:7px 5px; font-size:12px; max-width:78px;}
+  .giverow .sm{width:42px;}
+  .tgts{display:flex; gap:4px; flex-wrap:wrap;}
+  .tchip{border:1px solid var(--line); background:var(--panel2); color:var(--dim); border-radius:13px; padding:5px 9px; font-size:11px; font-weight:700; cursor:pointer;}
+  .tchip.on{background:var(--accent); color:#111; border-color:var(--accent);}
+  .utext{flex:1; min-width:130px; background:var(--panel2); color:var(--ink); border:1px solid var(--line); border-radius:7px; padding:7px; font-size:12px;}
+  .addmini{border:1px dashed var(--line); background:none; color:var(--dim); border-radius:8px; padding:6px 11px; font-size:11.5px; cursor:pointer; margin-top:7px;}
+  .prx{border:none; background:none; color:var(--dim); font-size:15px; cursor:pointer; padding:0 4px;}
+  .recbtn{margin-top:8px; border:1px solid var(--green); background:none; color:var(--green); border-radius:8px; padding:7px 12px; font-size:12px; font-weight:700; cursor:pointer;}
+
+  /* sticky resolve bar (bottom) */
+  .resolvebar{position:fixed; left:0; right:0; bottom:0; z-index:30; background:#10121699; backdrop-filter:blur(8px);
+    border-top:1px solid var(--line); padding:8px 10px;}
+  .resolvebar .inner{max-width:560px; margin:0 auto; display:flex; gap:9px; align-items:center;}
+  .preview{flex:1; font-size:11.5px; line-height:1.35; color:var(--dim);}
+  .preview b{color:var(--ink);} .preview .k{color:var(--green);} .preview .br{color:var(--red);}
+  .resolvebtn{padding:12px 14px; border-radius:10px; border:1px solid var(--accent); background:var(--accent); color:#111; font-size:14px; font-weight:800; cursor:pointer; white-space:nowrap;}
+  .roundpill{font-size:9px; color:var(--dim); text-align:center;}
+
+  .turnbox{background:var(--panel2); border:1px solid var(--accent); border-radius:10px; padding:10px 12px; font-size:13px; line-height:1.55; margin-bottom:10px;}
+  .turnbox .h{color:var(--accent); font-weight:800; display:block; margin-bottom:2px;}
+  .turnbox .kill{color:var(--green); font-weight:700;} .turnbox .breach{color:var(--red); font-weight:700;}
+
+  .roundnote{width:100%; background:var(--panel); color:var(--ink); border:1px solid var(--line);
+    border-radius:9px; padding:9px; font:inherit; font-size:13px; margin-bottom:8px;}
+  textarea{width:100%; background:var(--panel); color:var(--ink); border:1px solid var(--line); border-radius:10px;
+    padding:9px; font:inherit; font-size:13px; resize:vertical; min-height:50px;}
+  .statuses{display:flex; flex-wrap:wrap; gap:6px;}
+  .chip{display:flex; align-items:center; gap:5px; background:var(--panel); border:1px solid var(--line); border-radius:20px; padding:3px 4px 3px 11px;}
+  .chip .cn{font-size:12px; font-weight:600;} .chip .cv{font-size:13px; font-weight:800; min-width:14px; text-align:center;}
+  .cbtn{width:24px; height:24px; border-radius:50%; border:1px solid var(--line); background:var(--panel2); color:var(--ink); font-size:14px; cursor:pointer; line-height:1;}
+  .cx{border:none; background:none; color:var(--dim); font-size:13px; cursor:pointer; padding:0 3px;}
+  .addst{border:1px dashed var(--line); background:none; color:var(--dim); border-radius:20px; padding:5px 13px; font-size:12px; cursor:pointer;}
+  .partyrow{display:flex; gap:6px; align-items:center; padding:4px 0;}
+  .partyrow input{flex:1; background:var(--panel2); color:var(--ink); border:1px solid var(--line); border-radius:7px; padding:8px;}
+  .partyrow select{flex:1; min-width:0; background:var(--panel2); color:var(--ink); border:1px solid var(--line); border-radius:7px; padding:8px; font-size:14px; font-weight:700;}
+  .pstat{display:flex; gap:5px; align-items:center;}
+  .pstat input{width:46px; background:var(--panel2); color:var(--ink); border:1px solid var(--line); border-radius:6px; padding:7px 2px; text-align:center; font-size:14px;}
+  .pstat label{font-size:9px; color:var(--dim);}
+  .addp{border:1px dashed var(--line); background:none; color:var(--dim); border-radius:8px; padding:6px 12px; font-size:12px; cursor:pointer; margin-top:4px;}
+  .logrow{font-size:11.5px; padding:5px 2px; border-top:1px solid var(--line); line-height:1.5;}
+  .logrow:first-child{border-top:none;} .logrow .r{color:var(--accent); font-weight:700;}
+  .logrow .o.win{color:var(--green); font-weight:700;} .logrow .o.lose{color:var(--red); font-weight:700;} .logrow .nt{color:var(--dim);}
+  .exportbtn{width:100%; padding:12px; border-radius:10px; border:1px solid var(--green); background:transparent; color:var(--green); font-size:14px; font-weight:800; cursor:pointer; margin-top:12px;}
+  #exportOut{margin-top:8px; min-height:120px; display:none;}
+  .newfight{font-size:11px; color:var(--dim); background:none; border:1px solid var(--line); border-radius:8px; padding:5px 12px; cursor:pointer; margin-top:4px;}
+  details{background:var(--panel); border:1px solid var(--line); border-radius:10px; margin-bottom:8px; overflow:hidden;}
+  summary{padding:10px 12px; font-weight:700; font-size:13px; cursor:pointer; list-style:none;}
+  summary::-webkit-details-marker{display:none;}
+  summary::after{content:"▾"; float:right; color:var(--dim);} details[open] summary::after{content:"▴";}
+  .pick{padding:2px 12px 10px;}
+  .foot{text-align:center; color:var(--dim); font-size:10px; margin-top:16px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <select id="pick"></select>
+    <a class="navlink" href="character.html">▤ Characters</a>
+  </div>
+
+  <!-- campaign: one random ICE rolled per level (tap a name to fight it, 🎲 to re-roll, "New run" to roll all) -->
+  <div class="campaign" id="campaign"></div>
+
+  <!-- time keeper: per-fight stopwatch with start/pause; auto-starts on first Resolve -->
+  <div class="timerbar" id="timerbar"></div>
+
+  <!-- sticky ICE status -->
+  <div class="monbar" id="monbar"></div>
+
+  <details id="partyWrap"><summary>Party — names · Level · HP · Firewall</summary><div class="pick" id="party"></div></details>
+
+  <div class="sec-title">This round — one card per character <span class="sub">(set Trace + Hack; tap ⋯ for the rest; ⟳ repeats last turn)</span></div>
+  <div id="cards"></div>
+
+  <input class="roundnote" id="roundNote" placeholder="Round note — anything the cards don't cover">
+
+  <div class="turnbox" id="turnbox"></div>
+
+  <div class="sec-title">Status on ICE</div>
+  <div id="statuses" class="statuses"></div>
+
+  <details><summary>Fight log (this ICE)</summary><div class="pick" id="log"></div></details>
+
+  <div class="sec-title">Fight notes</div>
+  <textarea id="notes" placeholder="Anything else worth recording for this fight…"></textarea>
+
+  <button class="exportbtn" id="exportBtn">📤 Export playtest log (all fights) → send to Claude</button>
+  <textarea id="exportOut" readonly></textarea>
+
+  <div style="margin-top:12px"><button class="newfight" id="newFight">⟲ New fight (reset HP / Lockdown / status / log)</button><button class="resetall" id="resetAll">⟲⟲ Recompile ENTIRE playtest</button></div>
+
+  <details style="margin-top:12px">
+    <summary>📖 Trace · Ghost · Voltage · Heat — quick rules</summary>
+    <div class="pick" style="font-size:11.5px;line-height:1.55;color:var(--dim)">
+      <p style="margin:6px 0"><b style="color:var(--ink)">Trace</b> — the ICE strikes the <b>highest-Trace</b> line each round. Set each character's Trace to the action they took. Direct damage is loud (high Trace); bleed &amp; ally-help are quieter; self-defense is silent (T0). 2+ on a line split the hit; a lone target eats the whole thing. A character at <b style="color:var(--green)">T0 is untargetable</b> — the ICE won't strike them; if <i>everyone</i> is T0 the attack fizzles (0 dmg, but Lockdown still ticks). <b>Party-wide / un-splittable / Tidal-Wrath</b> bosses ignore this and still hit all.</p>
+      <p style="margin:6px 0"><b style="color:var(--ink)">👻 Ghost (Rogue)</b> — set tokens with the <b>± on each card</b>. The tracker auto-subtracts them from that character's Trace (shown as <b>T5→T2</b>) and, on <b>Resolve</b>, <b>auto-clears all tokens</b> if they were targeted, took damage, or set a <b>loud Trace (4+)</b>. Build with <b>Vanish</b>; <b>Ambush</b> spends the whole stack on one loud hit. (The +per-Ghost bonus damage is manual — type it into Hack.)</p>
+      <p style="margin:6px 0"><b style="color:var(--ink)">⚡ Voltage</b> — a token stacked on the ICE (status chip + the Voltage→mon action field). Tracked for now; no rules effect yet.</p>
+      <p style="margin:6px 0"><b style="color:var(--ink)">🔥 Heat (Overclock)</b> — per-character self-Heat, set with the <b>± on each card</b>. At the <b>start of each round that character loses HP = their Heat</b> (the tracker applies this automatically on Resolve, ignoring Firewall). Their <b>"+N per Heat"</b> skill bonuses are manual — type the total into Hack / heal. Shed via Purge [you], by spending it, or a <b>forced Recover clears ALL Heat</b>.</p>
+    </div>
+  </details>
+
+  <div class="foot">NETDIVE ICE tracker · 3 ICE/level · selectable classes · Bx peril + Ghost + Burnout · time keeper · Compromised flag · self-Heat · tap any stat to edit · heals logged · saves on this device · v23</div>
+</div>
+
+<!-- sticky resolve -->
+<div class="resolvebar"><div class="inner">
+  <div class="preview" id="preview"></div>
+  <div><button class="resolvebtn" id="nextRound">▶ Resolve</button><div class="roundpill" id="roundPill">round 1</div></div>
+</div></div>
+
+<script src="netdive_data.js?v=1"></script>
+<script>
+const D = window.NETDIVE_DATA;
+const M = D.ICE;
+const KEY = "runedelve_monsters_v1";
+function load(){ try{ return JSON.parse(localStorage.getItem(KEY))||{}; }catch(e){ return {}; } }
+function save(){ localStorage.setItem(KEY, JSON.stringify(state)); }
+let state = load();
+if(!state.party) state.party = ["BruteForce","Spoofer","Sysadmin","Sniper"];
+state.chars = state.chars || {};
+const openCards = {};   // transient: which cards are expanded
+
+// --- campaign: pick one random ICE per level, persisted; re-rollable per level or all-at-once ---
+const LEVELS = [...new Set(M.map(m=>m.level||1))].sort((a,b)=>a-b);
+function levelPool(lv){ return M.filter(m=>(m.level||1)===lv); }
+function levelOf(name){ const m=M.find(x=>x.name===name); return m?(m.level||1):1; }
+function rollLevel(lv){ const pool=levelPool(lv); return pool.length?pool[Math.floor(Math.random()*pool.length)].name:null; }
+function rollLevelDiff(lv){ const pool=levelPool(lv), old=state.campaign&&state.campaign[lv];   // try to land on a different ICE
+  let n=rollLevel(lv), g=0; while(pool.length>1 && n===old && g++<10) n=rollLevel(lv); return n; }
+function rollCampaign(){ const c={}; LEVELS.forEach(lv=>{ const n=rollLevel(lv); if(n) c[lv]=n; }); return c; }
+if(!state.campaign || typeof state.campaign!=="object") state.campaign = rollCampaign();
+LEVELS.forEach(lv=>{ if(!state.campaign[lv] || !M.find(m=>m.name===state.campaign[lv])) state.campaign[lv]=rollLevel(lv); });
+if(!state.active || !M.find(m=>m.name===state.active)) state.active = state.campaign[LEVELS[0]];
+
+function campaignHTML(){
+  return LEVELS.map(lv=>{ const nm=state.campaign[lv], m=M.find(x=>x.name===nm);
+    const active = state.active===nm;
+    const label = m?`${m.name}${m.badge?' '+m.badge:''}`:'—';
+    return `<div class="lvchip ${active?'active':''}">
+      <div><div class="lv">Lvl ${lv}</div><div class="nm" data-golvl="${lv}" title="${esc(label)}">${m?m.name:'—'}</div></div>
+      <button class="rr" data-rolllvl="${lv}" title="Re-roll Level ${lv}">🎲</button>
+    </div>`; }).join("")
+    + `<button class="rollall" id="rollAll">🎲 New run</button>`;
+}
+
+function mon(){ return M.find(m=>m.name===state.active); }
+function charFor(name){
+  if(!state.chars[name]){ const cls=classOf(name);
+    if(cls){ const mx=statForCat(cls,'Health',1);
+      state.chars[name]={level:1, catLevels:{Health:1,Defense:1,Experience:1}, maxHp:mx, hp:mx, armor:statForCat(cls,'Defense',1)}; }
+    else state.chars[name]={level:1, catLevels:{Health:1,Defense:1,Experience:1}, hp:null, maxHp:null, armor:0}; }
+  const c=state.chars[name];
+  if(!c.catLevels){ c.catLevels={Health:1,Defense:1,Experience:1};   // migrate older saves → clean class base
+    const cls=classOf(name); if(cls){ c.level=1; c.maxHp=statForCat(cls,'Health',1); c.hp=c.maxHp; c.armor=statForCat(cls,'Defense',1); } }
+  if(c.fatigue===undefined) c.fatigue=0;   // delve-persistent endurance clock (Burnout)
+  return c; }
+function baseAtk(m){ const x=(String(m.attack).match(/\d+/)||[0])[0]; return parseInt(x,10)||0; }
+const isPartyWide = m => /every player|each player/i.test(m.ability||"");
+const isUnsplit  = m => /un-splittable|unsplittable|cannot be divided/i.test(m.ability||"");
+// Damage display — both trackers count wounds UP from 0 → max (internal state stays remaining-HP).
+function monWounds(hpVal){ const mx=(mon()&&mon().hp)||0; return Math.max(0, Math.min(mx, mx-(hpVal==null?mx:hpVal))); }
+function charWounds(c){ if(!c||c.maxHp==null) return null; const rem=(c.hp==null?c.maxHp:c.hp); return Math.max(0, c.maxHp-rem); }
+
+function blankFight(m){ return {hp:m.hp, breach:m.breach, atk:baseAtk(m), armor:(m.armor||0), matkPerm:0, round:1,
+  statuses:{Heat:0, Flag:0, Voltage:0}, stealth:{}, selfBleed:{}, notes:"", roundNote:"", log:[], turnLog:"",
+  inputs:{}, last:{}, timer:{elapsed:0, running:false}}; }
+
+// --- time keeper: one running stopwatch at a time; downtime (closed tab) is excluded ---
+let _anchor = Date.now();
+function timerOf(f){ if(!f.timer) f.timer={elapsed:0, running:false}; return f.timer; }
+function timerElapsed(f){ const t=timerOf(f); return t.elapsed + (t.running ? (Date.now()-_anchor) : 0); }
+function fmtTime(ms){ const s=Math.max(0,Math.floor(ms/1000)), h=Math.floor(s/3600), m=Math.floor((s%3600)/60), ss=s%60;
+  const p=n=>String(n).padStart(2,"0"); return (h>0?h+":":"")+p(m)+":"+p(ss); }
+function pauseAllTimers(){ if(!state.fights) return;
+  Object.values(state.fights).forEach(ff=>{ if(ff.timer&&ff.timer.running){ ff.timer.elapsed+=Date.now()-_anchor; ff.timer.running=false; } }); }
+function timerStart(f){ const t=timerOf(f); if(!t.running){ pauseAllTimers(); t.running=true; _anchor=Date.now(); save(); } }
+function timerPause(f){ const t=timerOf(f); if(t.running){ t.elapsed+=Date.now()-_anchor; t.running=false; save(); } }
+function timerToggle(f){ const t=timerOf(f); if(t.running) timerPause(f); else timerStart(f); }
+function timerReset(f){ f.timer={elapsed:0, running:false}; save(); }
+function fs(){ state.fights = state.fights || {};
+  if(!state.fights[state.active]) state.fights[state.active] = blankFight(mon());
+  const f = state.fights[state.active];
+  if(!f.log) f.log=[]; if(f.roundNote===undefined) f.roundNote=""; if(!f.inputs) f.inputs={}; if(!f.last) f.last={};
+  if(!f.timer) f.timer={elapsed:0, running:false};   // migrate older fights → carry a stopwatch
+  if(f.armor===undefined) f.armor=(mon().armor||0);   // migrate older fights → carry ICE Firewall
+  if(f.statuses && f.statuses.Voltage===undefined) f.statuses.Voltage=0;   // migrate older fights to carry the Voltage chip
+  if(!f.stealth) f.stealth={};   // per-character Ghost tokens (Rogue build)
+  if(!f.selfBleed) f.selfBleed={};   // per-character self-Heat tokens (Overclock fuel)
+  if(f.atk===undefined){ f.atk=Math.max(0, baseAtk(mon())-((f.statuses&&f.statuses["−Hack"])||0)); if(f.statuses) delete f.statuses["−Hack"]; }  // migrate
+  return f; }
+function blankRow(){ return {peril:0, atk:0, bleedM:0, staticM:0, matkM:0, matkPerm:false, phantom:0,
+  ignoreArmor:0, ignoreAll:false,
+  armorSelf:0, healSelf:0, xpSelf:0, selfHurt:0, gives:[], ups:[], upgrade:""}; }
+function rowFor(f,name){ if(!f.inputs[name]) f.inputs[name]=blankRow(); return f.inputs[name]; }
+function resetFight(){ state.fights[state.active] = blankFight(mon()); }
+
+const bountyShort = m => m.bounty.replace(/^Bounty:\s*/,'');
+function abilityName(m){ const b=(m.ability||"").match(/<b>([^<:]+):?/); return b?b[1].trim():""; }
+function monsterTargets(m, rows){
+  const a=(m.ability||"").toLowerCase(), withP=rows.map(r=>({name:r.name, peril:+r.peril||0}));
+  if(!withP.length) return [];
+  if(/every player|each player/.test(a)) return withP.map(r=>r.name);
+  if(/lowest/.test(a)){ const lo=Math.min(...withP.map(r=>r.peril)); return withP.filter(r=>r.peril===lo).map(r=>r.name); }
+  const sorted=[...withP].sort((x,y)=>y.peril-x.peril);
+  if(/two highest|second/.test(a)) return sorted.slice(0,2).map(r=>r.name);
+  const hi=Math.max(...withP.map(r=>r.peril)); return withP.filter(r=>r.peril===hi).map(r=>r.name);
+}
+
+function stealthOf(f,name){ return (f.stealth&&f.stealth[name])||0; }
+function selfBleedOf(f,name){ return (f.selfBleed&&f.selfBleed[name])||0; }
+function gather(f){ return state.party.map(name=>{ const i=rowFor(f,name), c=charFor(name);
+  const basePeril=+i.peril||0, st=stealthOf(f,name), eff=Math.max(0, basePeril-st);
+  return {name, c, peril:eff, basePeril, stealth:st, atk:+i.atk||0, bleedM:+i.bleedM||0, staticM:+i.staticM||0, matkM:+i.matkM||0,
+    matkPerm:!!i.matkPerm, phantom:+i.phantom||0, ignoreArmor:+i.ignoreArmor||0, ignoreAll:!!i.ignoreAll, armorSelf:+i.armorSelf||0, healSelf:+i.healSelf||0,
+    xpSelf:+i.xpSelf||0, selfHurt:+i.selfHurt||0, gives:i.gives||[], ups:i.ups||[], upgrade:(i.upgrade||"").trim(),
+    down: c.maxHp!=null && c.hp!=null && c.hp<=0 }; }); }
+
+// --- character class / lane-pair data (for structured upgrades) ---
+function classOf(name){ return (D.classes||[]).find(c=>c.name===name); }
+function pairsFor(cls, category){ const arr=(cls.lanes||[]).filter(l=>l.category===category);
+  // pair by COLOR, not by list position (robust to Overclock-style 3-of-a-color grouping)
+  const colors=[...new Set(arr.map(l=>l.colorClass))]; const out=[];
+  if(colors.length===2){ const a=arr.filter(l=>l.colorClass===colors[0]), b=arr.filter(l=>l.colorClass===colors[1]);
+    for(let i=0;i<Math.min(a.length,b.length);i++) out.push([a[i],b[i]]); return out; }
+  for(let i=0;i<arr.length;i+=2){ if(arr[i]&&arr[i+1]) out.push([arr[i],arr[i+1]]); } return out; }
+const laneShort = l => (l.lane||"").split("—")[0].trim();
+function upStr(r){ const parts=(r.ups||[]).filter(u=>u.pair&&u.pair.length).map(u=>
+    `${u.category} L${u.level}: ${u.pair.map(s=>`${laneShort(s)} (${s.skill})`).join(" + ")}`);
+  if((r.upgrade||"").trim()) parts.push(r.upgrade.trim());
+  return parts.join("; "); }
+const esc = s => (s||"").replace(/"/g,"&quot;");
+// --- auto stats from class data (Health→max HP, Defense→Firewall) ---
+function statForCat(cls, cat, lv){ const s=(D.stat||{})[cat]; if(!s||!cls) return 0; return (s.fromBase?cls.baseHP:0)+s.perLevel*((lv||1)-1); }
+function recomputeStats(name, c){ const cls=classOf(name); if(!cls) return;
+  if(!c.catLevels) c.catLevels={Health:1,Defense:1,Experience:1};
+  const newMax=statForCat(cls,'Health',c.catLevels.Health), oldMax=c.maxHp;
+  c.maxHp=newMax;
+  if(c.hp==null) c.hp=newMax; else if(oldMax!=null && newMax>oldMax) c.hp+=(newMax-oldMax);   // gain the HP difference
+  c.armor=statForCat(cls,'Defense',c.catLevels.Defense); }
+// armor INCLUDING any Defense upgrade queued this turn (so the preview matches the resolved hit)
+function pendingArmor(r){ let armor=r.c.armor||0; const cls=classOf(r.name); if(!cls) return armor;
+  let defLv=(r.c.catLevels&&r.c.catLevels.Defense)||1;
+  (r.ups||[]).forEach(u=>{ if(u.pair&&u.pair.length && u.category==='Defense') defLv=Math.max(defLv,+u.level||0); });
+  return Math.max(armor, statForCat(cls,'Defense',defLv)); }
+function aggregate(rows){ const armorGiven={}, healGiven={}, xpGiven={};
+  rows.forEach(r=>(r.gives||[]).forEach(g=>{ const a=+g.amt||0; (g.to||[]).forEach(t=>{
+    const tgt = (t==="Self") ? r.name : t;   // a give aimed at "Self" resolves to the giver (was silently dropped before)
+    if(g.kind==="Firewall") armorGiven[tgt]=(armorGiven[tgt]||0)+a;
+    else if(g.kind==="Patch") healGiven[tgt]=(healGiven[tgt]||0)+a;
+    else if(g.kind==="Cred") xpGiven[tgt]=(xpGiven[tgt]||0)+a; }); }));
+  return {armorGiven, healGiven, xpGiven}; }
+
+// the ICE's STANDING attack this round (formula-aware, before this round's player −Hack)
+function monBaseAtk(m,f){ const au=m.auto||{};
+  if(f.atkManual) return Math.max(0,(f.atk!=null?f.atk:baseAtk(m))-(f.matkPerm||0));   // manual override wins over the formula/enrage
+  if(au.tidalWrath) return Math.max(0,(au.floor||7)+(au.floorClimb||0)*(((f.round)||1)-1)-(f.matkPerm||0));
+  if(au.atkFormula==='armorTithe'){ const pa=state.party.reduce((s,n)=>s+pendingArmor({c:charFor(n),name:n,ups:[]}),0);
+    return Math.max(0,(au.atkBase||baseAtk(m))+pa-(f.matkPerm||0)); }
+  let a=(f.atk!=null?f.atk:baseAtk(m));
+  if(au.enragePerRound) a+=au.enragePerRound*(((f.round)||1)-1);
+  return a; }
+
+function planRound(f){ const m=mon(); const au=m.auto||{}; const rows=gather(f); const agg=aggregate(rows);
+  // ICE Firewall reduces EACH attacking character's hit (chip suffers, big hits shrug); Heat/Voltage ignore it; pierce bypasses it
+  // armorClimb = "amazing" hardening: effective Firewall grows +N each round, so pierce/burst early or never crack it
+  const mArmor=Math.max(0, (f.armor||0) + (au.armorClimb||0)*(((f.round)||1)-1));
+  let partyAtk=0, rawPartyAtk=0, armorBlocked=0;
+  rows.forEach(r=>{ rawPartyAtk+=r.atk;
+    if(r.atk>0 && mArmor>0){ const pierce=r.ignoreAll?mArmor:Math.min(mArmor, r.ignoreArmor||0);
+      const eff=Math.max(0, r.atk-Math.max(0, mArmor-pierce)); armorBlocked+=(r.atk-eff); partyAtk+=eff; }
+    else partyAtk+=r.atk; });
+  const bleedAdd=rows.reduce((s,r)=>s+r.bleedM,0);
+  const bleedStack=(f.statuses.Heat||0)+bleedAdd;
+  const staticAdd=rows.reduce((s,r)=>s+r.staticM,0);
+  const staticStack=(f.statuses.Voltage||0)+staticAdd;
+  const roundMatk=rows.reduce((s,r)=>s+r.matkM,0);
+  const effA=Math.max(0, monBaseAtk(m,f)-roundMatk);
+  const live=rows.filter(r=>!r.down);
+  const phantoms=rows.reduce((s,r)=>s+r.phantom,0);
+  const pw=isPartyWide(m)||!!au.partyWide||!!au.tidalWrath;
+  const us=isUnsplit(m)||!!au.unsplit||!!au.tidalWrath;
+  const eligible=live.filter(r=>r.peril>0);   // T0 = safe: the ICE never targets a Trace-0 character (party-wide / Tidal-Wrath bosses exempt below)
+  const linePeril=eligible.length?Math.max(...eligible.map(r=>r.peril)):0;
+  const armorOf=(r)=>{ const perm=pendingArmor(r),self=(r.armorSelf||0),ally=(agg.armorGiven[r.name]||0); return {perm,self,ally,total:perm+self+ally}; };
+  const dmgMap={}, armorMap={}, rawMap={};
+  let targets=[], lineReduce=0, lineDmg=0, tideFloor=null;
+
+  if(au.tidalWrath){                                   // System Flood: every live player takes max(floor, perilMult×Trace); floor climbs each round
+    tideFloor=f.atkManual ? Math.max(0,(f.atk||0)-(f.matkPerm||0)-roundMatk)
+      : Math.max(0,(au.floor||7)+(au.floorClimb||0)*(((f.round)||1)-1)-(f.matkPerm||0)-roundMatk);
+    targets=live.map(r=>r.name);
+    targets.forEach(t=>{ const r=rows.find(x=>x.name===t); const a=armorOf(r); armorMap[t]=a;
+      const raw=Math.max(tideFloor,(au.perilMult||2)*(r.peril||0)); rawMap[t]=raw;
+      dmgMap[t]=Math.max(0, raw-a.total); });
+  } else {
+    let lines=[];
+    if(pw){ lines=[live.map(r=>r.name)]; }   // party-wide ignores the T0 rule (hits everyone by design)
+    else if(eligible.length){ const hi=Math.max(...eligible.map(r=>r.peril));   // only Trace≥1 characters can be struck; all-T0 → no target
+      lines.push(eligible.filter(r=>r.peril===hi).map(r=>r.name));
+      if(au.alsoBelow){ const below=eligible.filter(r=>r.peril<hi); if(below.length){ const hi2=Math.max(...below.map(r=>r.peril));
+        lines.push(below.filter(r=>r.peril===hi2).map(r=>r.name)); } } }
+    lines.forEach((names,li)=>{
+      const lr = pw ? 0 : (names.length>1?(names.length+(li===0?phantoms:0)):0);   // phantoms help only the top line
+      const ld = (us||pw) ? effA : Math.max(0, effA-lr);
+      if(li===0){ targets=names.slice(); lineReduce=lr; lineDmg=ld; } else targets=targets.concat(names);
+      names.forEach(t=>{ const r=rows.find(x=>x.name===t); const a=armorOf(r); armorMap[t]=a; rawMap[t]=ld;
+        dmgMap[t]=Math.max(0, ld-a.total); });
+    });
+  }
+  return {m,au,rows,agg,partyAtk,rawPartyAtk,armorBlocked,mArmor,bleedAdd,bleedStack,staticAdd,staticStack,effA,targets,phantoms,pw,us,linePeril,lineReduce,lineDmg,dmgMap,armorMap,rawMap,tideFloor}; }
+
+function rowActions(r){ const a=[];
+  if(r.ignoreAll) a.push(`pierce ALL armor`); else if(r.ignoreArmor) a.push(`pierce ${r.ignoreArmor} armor`);
+  if(r.bleedM) a.push(`bleed +${r.bleedM}→mon`);
+  if(r.staticM) a.push(`static +${r.staticM}→mon`);
+  if(r.matkM) a.push(`−atk ${r.matkM} ${r.matkPerm?'perm':'temp'}→mon`);
+  if(r.phantom) a.push(`phantom ${r.phantom}`);
+  if(r.armorSelf) a.push(`armor +${r.armorSelf}`);
+  if(r.healSelf) a.push(`heal ${r.healSelf}→self`);
+  if(r.xpSelf) a.push(`xp ${r.xpSelf}→self`);
+  if(r.selfHurt) a.push(`self-dmg ${r.selfHurt}`);
+  (r.gives||[]).forEach(g=>{ if(g.to&&g.to.length) a.push(`${g.kind.toLowerCase()} ${g.amt}→${g.to.join('/')}`); });
+  return a; }
+
+function armorStr(a){ if(!a) return "0"; const temp=[];
+  if(a.self) temp.push(`+${a.self} self`); if(a.ally) temp.push(`+${a.ally} ally`);
+  return temp.length ? `${a.total} (${a.perm} perm ${temp.join(" ")})` : `${a.total}`; }
+function dmgMathStr(e){ return (e.targets||[]).map(n=>{ const a=(e.armorMap&&e.armorMap[n])||{total:0,perm:0}, fin=(e.taken&&e.taken[n])||0;
+  const raw=(e.rawMap&&e.rawMap[n]!=null)?e.rawMap[n]:(e.lineDmg!=null?e.lineDmg:e.atk);
+  return `${n}: hit ${raw} − armor ${armorStr(a)} = ${fin}`; }).join("  ·  "); }
+
+function resolveTurn(){ const m=mon(), f=fs();
+  const _tt=timerOf(f); if(!_tt.running && _tt.elapsed===0) timerStart(f);   // auto-start the clock on the first Resolve
+  // STEP 1 — apply player upgrades FIRST, so new max HP / Firewall are active before the boss resolves its attack
+  state.party.forEach(name=>{ const i=rowFor(f,name), c=charFor(name);
+    (i.ups||[]).forEach(u=>{ if(u.pair&&u.pair.length){ const lv=+u.level||0;
+      if(!c.catLevels) c.catLevels={Health:1,Defense:1,Experience:1};
+      if(lv>(c.catLevels[u.category]||1)) c.catLevels[u.category]=lv;
+      if(lv>(c.level||1)) c.level=lv;
+      recomputeStats(name, c); } }); });
+  // STEP 2 — now compute the boss's attack against the already-upgraded party (new Firewall reduces this hit)
+  const p=planRound(f);
+  const prevHp=f.hp;
+  f.hp -= (p.partyAtk + p.bleedStack);
+  f.statuses.Heat = p.bleedStack;
+  f.statuses.Voltage = p.staticStack;   // Voltage accumulates on the ICE (tracked, no HP damage)
+  const dead = f.hp<=0;                         // ICE killed by attack (+bleed) → it does NOT get to attack this round
+  const permAdd=p.rows.reduce((s,r)=>s+(r.matkPerm?r.matkM:0),0);
+  if(permAdd){ f.atk=Math.max(0,(f.atk!=null?f.atk:baseAtk(m))-permAdd); f.matkPerm=(f.matkPerm||0)+permAdd; }
+  const roundNum=f.round; f.breach -= 1;
+  const charHp={}, taken={}, selfDmg={}, selfBleedDmg={}, healed={};
+  p.rows.forEach(r=>{ const c=charFor(r.name);
+    if(c.maxHp!=null){ if(c.hp==null) c.hp=c.maxHp;
+      const hSelf=(r.healSelf||0), hAlly=(p.agg.healGiven[r.name]||0), heal=hSelf+hAlly;
+      const before=c.hp; if(heal) c.hp=Math.min(c.maxHp, c.hp+heal);
+      const applied=c.hp-before; if(applied>0) healed[r.name]={amt:applied, req:heal, self:hSelf, ally:hAlly};   // actual HP restored (capped at max)
+      const sb=(!r.down)?selfBleedOf(f,r.name):0; if(sb>0){ c.hp-=sb; selfBleedDmg[r.name]=sb; }   // self-Heat (Overclock fuel): Damage = Heat count each round, ignores Firewall; token persists
+      const d=dead?0:(p.dmgMap[r.name]||0); if(d){ c.hp-=d; taken[r.name]=d; }   // skip the ICE's hit if it died this round
+      if(r.selfHurt){ c.hp-=r.selfHurt; selfDmg[r.name]=r.selfHurt; }
+      charHp[r.name]=c.hp; }
+  });
+  // STEALTH break check — reduction already applied this round (effective peril); now clear tokens
+  const stealthBroke={};
+  p.rows.forEach(r=>{ if(stealthOf(f,r.name)>0){
+    const targeted = !dead && p.targets.includes(r.name);
+    const tookDmg = (taken[r.name]||0)>0;
+    const loud = (r.basePeril||0)>=4;
+    if(targeted||tookDmg||loud){ stealthBroke[r.name]={targeted,tookDmg,loud}; f.stealth[r.name]=0; }
+  }});
+  let outcome = f.hp<=0 ? "win" : (f.breach<=0 ? "lose" : "");
+  // FATIGUE — at a decisive round (win or breach) the whole party gains a flat +2 Burnout, regardless of ICE level; persists the delve
+  let fatigueLump=0;
+  if(outcome){ fatigueLump=2;
+    state.party.forEach(nm=>{ const cc=charFor(nm); cc.fatigue=(cc.fatigue||0)+fatigueLump; }); }
+  const fatigueSnap={}; state.party.forEach(nm=>{ fatigueSnap[nm]=charFor(nm).fatigue||0; });
+  const entryRows=p.rows.map(r=>({name:r.name, peril:r.peril, basePeril:r.basePeril, stealth:r.stealth, atk:r.atk,
+    acts:rowActions(r), upgrade:upStr(r), hpAfter:(charFor(r.name).hp), down:r.down}));
+  f.log.push({round:roundNum, rows:entryRows, partyAtk:p.partyAtk, bleed:p.bleedStack, static:p.staticStack, staticAdd:p.staticAdd, atk:p.effA,
+    targets:dead?[]:p.targets, taken, selfDmg, selfBleedDmg, charHp, hp:f.hp, breach:f.breach,
+    lineReduce:p.lineReduce, lineDmg:p.lineDmg, armorMap:p.armorMap, rawMap:p.rawMap, tideFloor:p.tideFloor,
+    stealthBroke, elapsed:timerElapsed(f), mArmor:p.mArmor, armorBlocked:p.armorBlocked, rawPartyAtk:p.rawPartyAtk, healed,
+    note:(f.roundNote||"").trim(), fatigue:fatigueSnap, fatigueLump, outcome});
+
+  // narration
+  const cW = n => { const mx=charFor(n).maxHp; return mx!=null?Math.max(0,mx-charHp[n]):charHp[n]; };   // a character's Damage after this round
+  const atkParts=p.rows.filter(r=>r.atk).map(r=>`${r.name} ${r.atk}`).join(", ")||"none";
+  const L=[`<span class="h">— Round ${roundNum} —</span>`];
+  L.push(`Party attack <b>${p.partyAtk}</b> (${atkParts})${p.bleedStack?` + bleed <b>${p.bleedStack}</b>`:''} → ICE Damage ${Math.max(0,m.hp-prevHp)}→${monWounds(f.hp)} / ${m.hp}`);
+  if(p.armorBlocked>0) L.push(`<span class="hint">🛡 Firewall ${p.mArmor} blocked <b>${p.armorBlocked}</b> (raw ${p.rawPartyAtk}→${p.partyAtk}) — pierce or bigger hits to beat it.</span>`);
+  if(p.staticAdd) L.push(`<span class="hint">⚡ Voltage +${p.staticAdd} → ICE (now ${p.staticStack}).</span>`);
+  { const sb=Object.keys(stealthBroke); if(sb.length) L.push(`<span class="hint">👻 Ghost broken: ${sb.map(n=>{const b=stealthBroke[n];return `${n} (${b.loud?'loud action':b.targeted?'spotted':'took damage'})`;}).join(", ")} — tokens cleared.</span>`); }
+  { const hk=Object.keys(healed); if(hk.length) L.push(`<span class="hint">✚ Healing: ${hk.map(n=>{const h=healed[n]; const src=h.ally&&h.self?`ally +${h.ally}, self +${h.self}`:h.ally?`from ally`:`self`; return `<b>${n} +${h.amt}</b> (${src}) → Dmg ${cW(n)}`;}).join(", ")}</span>`); }
+  if(f.hp<=0){ L.push(`<span class="kill">☠ ${m.name} DEFEATED — party wins! (${bountyShort(m)})</span>`); }
+  else {
+    const tk=Object.keys(taken).map(n=>`${n} −${taken[n]} (Dmg ${cW(n)})`).join(", ");
+    if(p.au&&p.au.tidalWrath){
+      L.push(`<b>System Flood</b> — every player takes max(floor <b>${p.tideFloor}</b>, ${p.au.perilMult||2}×Trace), Firewall applies. <span class="hint">Rising Load: floor +${p.au.floorClimb||2}/round.</span>`);
+    } else if(!p.targets.length){
+      L.push(`<span class="hint">🛡 No valid target — every player is at T0; the ICE's attack fizzles (0 damage). Lockdown still ticks.</span>`);
+    } else {
+      const lineDesc=(p.pw)?`hits <b>everyone</b> for <b>🗡 ${p.effA}</b> (party-wide${p.us?', un-splittable':''})`
+        :p.us?`— Attack <b>${p.effA}</b> <span class="hint">(Un-splittable — Phantoms/ties do nothing)</span> = <b>${p.effA}</b> each, before Firewall`
+        :`— Attack ${p.effA} − ${p.lineReduce} (${p.targets.length} on line${p.phantoms?` +${p.phantoms} phantom`:''}) = <b>${p.lineDmg}</b> each, before Firewall${p.au&&p.au.alsoBelow?' <span class="hint">(+ second line)</span>':''}`;
+      L.push(`ICE strikes the <b>T${p.linePeril}</b> line: <b>${p.targets.length?p.targets.join(", "):"—"}</b> ${lineDesc}`);
+    }
+    if(p.au&&p.au.thorns) L.push(`<span class="hint">⚠ Thorns: first attacker takes ${p.au.thorns} self-wounds (apply manually).</span>`);
+    if(p.au&&p.au.corruption) L.push(`<span class="hint">⚠ Malware: highest-Trace player gains 1 dead cube until cleansed (apply manually).</span>`);
+    if(tk) L.push(`Damage taken: <b>${tk||'—'}</b>`);
+    const mDesc=dmgMathStr({targets:p.targets, armorMap:p.armorMap, taken, atk:p.effA, lineReduce:p.lineReduce, lineDmg:p.lineDmg});
+    if(mDesc) L.push(`<span class="hint">Math:</span> ${mDesc}`);
+    const sd=Object.keys(selfDmg).map(n=>`${n} −${selfDmg[n]}`).join(", "); if(sd) L.push(`<span class="hint">Self-damage:</span> ${sd}`);
+    const perils=p.rows.map(r=>r.stealth>0?`${r.name} T${r.basePeril}→${r.peril}(👻${r.stealth})`:`${r.name} T${r.peril}`).join(", "); L.push(`<span class="hint">Perils:</span> ${perils}`);
+    L.push(`Lockdown: ${f.breach+1}→${f.breach}${f.breach<=0?' <span class="breach">☠ BREACHED — party loses!</span>':''}`);
+  }
+  { const sbd=Object.keys(selfBleedDmg).map(n=>`${n} −${selfBleedDmg[n]}${charHp[n]!=null?` (Dmg ${cW(n)})`:''}`).join(", "); if(sbd) L.push(`<span class="hint">🔥 Self-Heat (ignores Firewall):</span> ${sbd}`); }
+  if(fatigueLump) L.push(`<span class="hint">🔥 Boss-end Burnout +${fatigueLump} to all (delve attrition) — totals: ${state.party.map(nm=>`${nm} ${charFor(nm).fatigue}`).join(", ")}.</span>`);
+  f.turnLog=L.join("<br>");
+  // remember last turn, then clear
+  f.last=JSON.parse(JSON.stringify(f.inputs));
+  f.inputs={}; f.roundNote=""; f.round+=1;
+  render();
+}
+
+function buildExport(){
+  let out=`NETDIVE PLAYTEST LOG\nexported ${new Date().toLocaleString()}\nParty: ${state.party.join(", ")}\n`;
+  const cs=state.party.map(n=>{ const c=charFor(n);
+    return `${n} L${c.level??1}${c.maxHp!=null?` Dmg ${charWounds(c)}/${c.maxHp}`:''}${c.armor?` Firewall ${c.armor}`:''}${c.fatigue?` Fatg ${c.fatigue}`:''}`; }).join(" · ");
+  out+=`Characters: ${cs}\n`;
+  const cwn=(n,hpv)=>{ const mx=charFor(n).maxHp; return mx!=null?Math.max(0,mx-hpv):hpv; };   // character Damage from a logged remaining-HP
+  let any=false, totalMs=0;
+  for(const m of M){ const f=state.fights&&state.fights[m.name]; if(!f||!f.log||!f.log.length) continue; any=true;
+    const ftime=timerElapsed(f); totalMs+=ftime;
+    out+=`\n=== ${m.name} ${m.badge||''} (${m.tag}) — maxHP ${m.hp}, Attack ${m.attack}, Lockdown ${m.breach}${m.armor?`, Firewall ${m.armor}`:''} ===\n`;
+    out+=`Fight time: ${fmtTime(ftime)} over ${f.log.length} round${f.log.length===1?'':'s'}\n`;
+    for(const e of f.log){
+      const parts=(e.rows||[]).filter(r=>r.atk).map(r=>`${r.name} ${r.atk}`).join(", ");
+      const tgt=(e.targets&&e.targets.length)?e.targets.join("/"):"—";
+      out+=`Round ${e.round}`+(e.elapsed!=null?` [${fmtTime(e.elapsed)}]`:"")+`: party attack ${e.partyAtk}`+(parts?` (${parts})`:"")+`, bleed ${e.bleed}`+(e.staticAdd?`, static +${e.staticAdd} (=${e.static})`:"")+`, ICE hit ${tgt} for ${e.atk}, Damage->${Math.max(0,Math.min(m.hp,m.hp-e.hp))}/${m.hp}, breach->${e.breach}\n`;
+      const perils=(e.rows||[]).map(r=>r.stealth>0?`${r.name} T${r.basePeril}->${r.peril}(stlth ${r.stealth})`:`${r.name} T${r.peril||0}`).join(", "); if(perils) out+=`    perils: ${perils}\n`;
+      const sbk=e.stealthBroke?Object.keys(e.stealthBroke):[]; if(sbk.length) out+=`    stealth broken: ${sbk.map(n=>`${n} (${e.stealthBroke[n].loud?'loud':e.stealthBroke[n].targeted?'spotted':'took dmg'})`).join(", ")}\n`;
+      if(e.armorBlocked>0) out+=`    armor: ${e.mArmor} blocked ${e.armorBlocked} (raw party atk ${e.rawPartyAtk} -> ${e.partyAtk})\n`;
+      const taken=e.taken?Object.keys(e.taken).map(n=>`${n} ${e.taken[n]}${e.charHp&&e.charHp[n]!=null?` (Dmg ${cwn(n,e.charHp[n])})`:''}`).join(", "):"";
+      if(taken) out+=`    damage taken: ${taken}\n`;
+      const heals=e.healed?Object.keys(e.healed).map(n=>`${n} +${e.healed[n].amt}${e.healed[n].ally?` (ally ${e.healed[n].ally}${e.healed[n].self?`, self ${e.healed[n].self}`:''})`:''}${e.charHp&&e.charHp[n]!=null?` (Dmg ${cwn(n,e.charHp[n])})`:''}`).join(", "):"";
+      if(heals) out+=`    healing: ${heals}\n`;
+      const dmath=(e.targets&&e.targets.length&&e.armorMap)?dmgMathStr(e):"";
+      if(dmath) out+=`    dmg math: ${dmath}\n`;
+      const sdmg=e.selfDmg?Object.keys(e.selfDmg).map(n=>`${n} ${e.selfDmg[n]}`).join(", "):"";
+      if(sdmg) out+=`    self-damage: ${sdmg}\n`;
+      const sbdmg=e.selfBleedDmg?Object.keys(e.selfBleedDmg).map(n=>`${n} ${e.selfBleedDmg[n]}`).join(", "):"";
+      if(sbdmg) out+=`    self-bleed: ${sbdmg}\n`;
+      const acts=(e.rows||[]).filter(r=>(r.acts&&r.acts.length)).map(r=>`    ${r.name}: ${r.acts.join(", ")}`);
+      if(acts.length) out+=acts.join("\n")+"\n";
+      const ups=(e.rows||[]).filter(r=>r.upgrade).map(r=>`${r.name}: ${r.upgrade}`).join("; "); if(ups) out+=`    upgrades: ${ups}\n`;
+      if(e.note) out+=`    note: ${e.note}\n`;
+      if(e.fatigue){ const fz=Object.keys(e.fatigue).map(n=>`${n} ${e.fatigue[n]}`).join(", "); if(fz) out+=`    fatigue: ${fz}${e.fatigueLump?`  (boss-end +${e.fatigueLump} to all)`:''}\n`; }
+      if(e.outcome) out+=`    >> ${e.outcome==='win'?'DEFEATED (party win)':'BREACHED (party loss)'}\n`;
+    }
+    if(f.notes) out+=`Fight notes: ${f.notes}\n`;
+  }
+  out+= any?`\n--- end ---\nTotal playtest time (logged fights): ${fmtTime(totalMs)}\nSend to Claude to refine the ICE math + skills.\n`:`(no rounds logged yet)\n`;
+  return out;
+}
+
+function timerbarHTML(){ const f=fs(); const t=timerOf(f); const rounds=(f.log||[]).length;
+  return `<div class="tleft">
+      <span class="tval ${t.running?'run':''}" id="tval">${fmtTime(timerElapsed(f))}</span>
+      <span class="tlbl">${esc(state.active)} · ${rounds} round${rounds===1?'':'s'}${t.running?' · running':''}</span>
+    </div>
+    <button class="tbtn ${t.running?'run':''}" id="timerToggle">${t.running?'⏸ Pause':'▶ Start'}</button>
+    <button class="tbtn ghost" id="timerReset" title="Recompile this fight's timer">⟲</button>`;
+}
+
+function monbarHTML(){ const m=mon(), f=fs(); const p=planRound(f);
+  const wnd=monWounds(f.hp), wPct=m.hp?Math.max(0,Math.min(100,wnd/m.hp*100)):0;
+  const wCol=wPct<50?'var(--green)':wPct<80?'var(--orange)':'var(--red)';
+  const au=m.auto||{}; const curAtk=monBaseAtk(m,f), base=baseAtk(m), bleed=f.statuses.Heat||0;
+  const atkLabel=au.tidalWrath?'Tide floor':(au.atkFormula?'Attack (auto)':'Attack');
+  const atkSteppers=(au.tidalWrath||au.atkFormula)?'':`<div class="stp"><button data-atk="-1">–</button><button data-atk="1">+</button></div>`;
+  const armClimb=(au.armorClimb||0)*(((f.round)||1)-1);
+  const arm=Math.max(0,(f.armor||0)+armClimb), hasArm=(m.armor||0)>0||(f.armor||0)>0;
+  const armorBox=hasArm?`<div class="mstat"><div class="v editv" data-setstat="armor" title="Tap to set Firewall" style="${arm>0?'color:var(--blue)':''}">${arm}</div><div class="l">🛡 Firewall${armClimb?'↑':''}</div>
+       <div class="stp"><button data-arm="-1">–</button><button data-arm="1">+</button></div></div>`:'';
+  const bloodied = m.hp && f.hp>0 && f.hp <= m.hp/2;
+  return `<div class="mtop"><span class="mn">${m.name}</span>${m.badge?`<span class="badge">${m.badge}</span>`:''}${bloodied?'<span class="bloodied">🔥 BLOODIED</span>':''}<span class="mt">${m.tag}</span></div>
+   <div class="mrow">
+     <div class="mstat ${f.hp<=0?'warn':''}"><div class="v editv" data-setstat="wounds" title="Tap to set exact Damage">${wnd}<span style="font-size:10px;color:var(--dim)">/${m.hp}</span></div><div class="l">Damage</div>
+       <div class="hpbar"><div class="f" style="width:${wPct}%;background:${wCol}"></div></div>
+       <div class="stp"><button data-hp="1">–</button><button data-hp="-1">+</button></div></div>
+     <div class="mstat ${f.breach<=1?'warn':''}"><div class="v editv" data-setstat="breach" title="Tap to set Lockdown" style="${f.breach<=1?'color:var(--red)':''}">${f.breach}</div><div class="l">Lockdown</div>
+       <div class="stp"><button data-br="-1">–</button><button data-br="1">+</button></div></div>
+     <div class="mstat"><div class="v editv" data-setstat="atk" title="Tap to set Attack" style="${curAtk<base?'color:var(--orange)':curAtk>base?'color:var(--red)':''}">${Math.max(0,curAtk)}</div><div class="l">${atkLabel}</div>
+       ${atkSteppers}</div>
+     ${armorBox}
+     <div class="mstat"><div class="v editv" data-setstat="bleed" title="Tap to set Heat" style="${bleed>0?'color:var(--red)':''}">${bleed}</div><div class="l">Heat</div>
+       <div class="stp"><button data-st="Heat" data-d="-1">–</button><button data-st="Heat" data-d="1">+</button></div></div>
+   </div>
+   <div class="mability">${m.ability}</div>`;
+}
+
+function previewHTML(){ const f=fs(); const p=planRound(f);
+  if(f.hp<=0) return `<span class="k">ICE already defeated — start a new fight.</span>`;
+  const after=f.hp-(p.partyAtk+p.bleedStack);
+  let s=`ICE takes <b>${p.partyAtk+p.bleedStack}</b> (atk ${p.partyAtk}${p.bleedStack?` + bleed ${p.bleedStack}`:''}) → Damage <b>${monWounds(after)}/${p.m.hp}</b>${after<=0?' <span class="k">KILL</span>':''}.`;
+  if(p.armorBlocked>0) s+=` <span class="br">🛡−${p.armorBlocked}</span> (Firewall ${p.mArmor}; raw ${p.rawPartyAtk}).`;
+  if(p.staticAdd) s+=` <b>⚡+${p.staticAdd}</b> static (→${p.staticStack}).`;
+  if(after>0){ const tk=p.targets.map(t=>`${t} ${p.dmgMap[t]||0}`).join(", ");
+    if(p.au&&p.au.tidalWrath) s+=` System Flood (floor ${p.tideFloor}): <b>${tk}</b>.`;
+    else if(p.pw) s+=` Party-wide ${p.effA}${p.us?' un-splittable':''}: <b>${tk}</b>.`;
+    else if(!p.targets.length) s+=` <span class="k">No target — all T0, attack fizzles.</span>`;
+    else { const red=p.us?'':(p.lineReduce?`−${p.lineReduce}`:'');
+      s+=` T${p.linePeril} line (${p.targets.length}${p.phantoms?`+${p.phantoms}ph`:''})${p.us?' un-splittable':''}: Hack ${p.effA}${red} → <b>${tk||p.lineDmg}</b> each.`; }
+    if(f.breach-1<=0) s+=` <span class="br">Lockdown→0 = LOSS.</span>`; }
+  { const sb=state.party.filter(n=>selfBleedOf(f,n)>0).map(n=>`${n} −${selfBleedOf(f,n)}`); if(sb.length) s+=` <span class="br">🔥 self-bleed: ${sb.join(", ")}</span>`; }
+  return s; }
+
+function updateLive(){ document.getElementById("monbar").innerHTML=monbarHTML();
+  document.getElementById("preview").innerHTML=previewHTML();
+  // refresh each card's HP readout
+  const f=fs(); state.party.forEach(name=>{ const el=document.querySelector(`[data-chp="${name}"]`);
+    if(el){ const c=charFor(name); const w=charWounds(c); const txt=w!=null?`${w}/${c.maxHp}`:'– / –';
+      const bl=c.maxHp!=null&&c.hp!=null&&c.hp>0&&c.hp<=c.maxHp/2?' 🔥':'';
+      el.textContent=`Dmg ${txt}${bl}`; el.className='chp '+(c.maxHp!=null&&c.hp!=null&&c.hp<=Math.ceil(c.maxHp*.3)?'low':''); } });
+}
+
+function cardHTML(name){ const f=fs(); const i=rowFor(f,name); const c=charFor(name);
+  const down = c.maxHp!=null && c.hp!=null && c.hp<=0;
+  const open = !!openCards[name];
+  const monArm=(mon().armor||0)||(f.armor||0);
+  const wnd = charWounds(c); const hpTxt = wnd!=null?`${wnd}/${c.maxHp}`:'– / –';
+  const blood = c.maxHp!=null&&c.hp!=null&&c.hp>0&&c.hp<=c.maxHp/2?' 🔥':'';
+  const hpCls = c.maxHp!=null&&c.hp!=null&&c.hp<=Math.ceil(c.maxHp*.3)?'low':'';
+  if(down) return `<div class="ccard down" data-card="${name}">
+     <div class="chead"><span class="cnm">${name}</span><span class="cdown">DOWN</span>
+       <button class="recbtn" data-recover="${name}">Recover +4 & free Reboot${selfBleedOf(f,name)>0?' · clear Heat':''}</button></div></div>`;
+  const STATS=["Cred","Patch","Firewall"];
+  const gives=(i.gives||[]).map((g,gi)=>{
+     const statOpts=STATS.map(s=>`<option ${s===g.kind?'selected':''}>${s}</option>`).join("");
+     const tg=state.party.filter(p=>p!==name).concat(["Self"]).map(pn=>`<button class="tchip ${(g.to||[]).includes(pn)?'on':''}" data-gt="${name}|${gi}|${pn}">${pn}</button>`).join("");
+     return `<div class="giverow"><select data-gk="${name}|${gi}">${statOpts}</select>
+       <input class="sm" type="number" inputmode="numeric" data-ga="${name}|${gi}" value="${g.amt||''}" placeholder="#">
+       <div class="tgts">${tg}</div><button class="prx" data-grm="${name}|${gi}">✕</button></div>`;
+  }).join("");
+  const n=(fld,lab)=>`<div class="fld"><label>${lab}</label><input class="sm" type="number" inputmode="numeric" data-cg="${name}" data-f="${fld}" value="${i[fld]||''}" placeholder="0"></div>`;
+  return `<div class="ccard ${open?'open':''}" data-card="${name}">
+    <div class="chead">
+      <span class="cnm">${name}</span>
+      <span class="chp editv ${hpCls}" data-chp="${name}" data-sethp="${name}" title="Tap to set Damage">Dmg ${hpTxt}${blood}</span>
+      ${c.fatigue?`<span class="cdown" style="color:var(--orange);border-color:var(--orange)">🔥${c.fatigue}</span>`:''}
+      <button class="crep" data-rep="${name}">⟳</button>
+      <button class="cmore" data-more="${name}">⋯</button>
+    </div>
+    <div class="prow">
+      <span class="plab">Trace</span>
+      <div class="perilset">${[0,1,2,3,4,5].map(pv=>`<button class="pbtn ${(i.peril||0)===pv?'on':''}" data-perilset="${name}|${pv}">${pv}</button>`).join("")}</div>
+    </div>
+    <div class="prow">
+      <span class="plab">👻 Stlth</span>
+      <div class="stealthset">
+        <button class="cbtn" data-stlth="${name}|-1">–</button>
+        <span class="stval">${stealthOf(f,name)}</span>
+        <button class="cbtn" data-stlth="${name}|1">+</button>
+        ${stealthOf(f,name)>0?`<span class="eff">→ T${Math.max(0,(i.peril||0)-stealthOf(f,name))}${(i.peril||0)>=4?' <span class="loud">LOUD-breaks</span>':''}</span>`:''}
+      </div>
+    </div>
+    <div class="prow">
+      <span class="plab">🔥 Fatg</span>
+      <div class="stealthset">
+        <button class="cbtn" data-fat="${name}|-1">–</button>
+        <span class="stval">${c.fatigue||0}</span>
+        <button class="cbtn" data-fat="${name}|1">+</button>
+        ${c.fatigue?`<button class="crep" data-frest="${name}">Reboot ✓ clear</button>`:`<span class="eff" style="color:var(--dim);font-weight:400">+1 each bag Recompile</span>`}
+      </div>
+    </div>
+    <div class="prow">
+      <span class="plab">🔥 Heat</span>
+      <div class="stealthset">
+        <button class="cbtn" data-sbld="${name}|-1">–</button>
+        <span class="stval">${selfBleedOf(f,name)}</span>
+        <button class="cbtn" data-sbld="${name}|1">+</button>
+        ${selfBleedOf(f,name)>0?`<span class="eff" style="color:var(--red)">+${selfBleedOf(f,name)} Dmg/round · +/Heat fuel</span>`:`<span class="eff" style="color:var(--dim);font-weight:400">Overclock fuel</span>`}
+      </div>
+    </div>
+    <div class="prow">
+      <span class="plab">Hack</span>
+      <input class="nbox" type="number" inputmode="numeric" data-cg="${name}" data-f="atk" value="${i.atk||''}" placeholder="0">
+    </div>
+    <div class="cmorerow">
+      <div class="fgrid">
+        ${n("bleedM","🔥 Heat→mon")}
+        ${n("staticM","⚡ Voltage→mon")}
+        <div class="fld"><label>🗡 −Hack→mon</label><input class="sm" type="number" inputmode="numeric" data-cg="${name}" data-f="matkM" value="${i.matkM||''}" placeholder="0">
+          <button class="togg ${i.matkPerm?'on':''}" data-perm="${name}">${i.matkPerm?'perm':'temp'}</button></div>
+        ${monArm>0?`<div class="fld"><label>🛡⊘ Pierce armor</label><input class="sm" type="number" inputmode="numeric" data-cg="${name}" data-f="ignoreArmor" value="${i.ignoreArmor||''}" placeholder="0">
+          <button class="togg ${i.ignoreAll?'on':''}" data-pierceall="${name}">${i.ignoreAll?'ALL':'#'}</button></div>`:''}
+        ${n("phantom","👻 Proxy")}
+        ${n("armorSelf","🛡 Firewall+ (self)")}
+        ${n("healSelf","✚ Patch self")}
+        ${n("xpSelf","✦ Cred self")}
+        ${n("selfHurt","💢 Self-dmg")}
+      </div>
+      ${gives}
+      <button class="addmini" data-addgive="${name}">+ give to ally</button>
+      ${upPicker(name,i)}
+    </div>
+  </div>`;
+}
+
+function upPicker(name,i){ const cls=classOf(name);
+  if(!cls){ return `<div class="giverow" style="margin-top:9px"><input class="utext" data-up="${name}" value="${esc(i.upgrade)}" placeholder="⬆ upgrade (free text)"></div>`; }
+  const CATS=["Health","Defense","Experience"];
+  const rows=(i.ups||[]).map((u,ui)=>{
+    if(u.pair&&u.pair.length){
+      const lab=`${u.category} L${u.level} · ${u.pair.map(s=>laneShort(s)).join(" + ")}`;
+      return `<div class="upchip">⬆ ${lab}<button class="prx" data-uprm="${name}|${ui}">✕</button></div>`;
+    }
+    const lv=u.level||2;
+    const lvls=[2,3,4,5].map(L=>`<button class="togg ${L===lv?'on':''}" data-uplv="${name}|${ui}|${L}">L${L}</button>`).join("");
+    const cats=CATS.map(C=>`<button class="togg ${C===(u.category||'Health')?'on':''}" data-upcat="${name}|${ui}|${C}">${C}</button>`).join("");
+    const pairs=pairsFor(cls, u.category||"Health").map((pr,pi)=>{
+      const lab=pr.map(s=>laneShort(s)).join(" + ");
+      const eff=pr.map(s=>`${s.skill} → ${(s.tiers||{})['L'+lv]||'—'}`).join("<br>");
+      return `<button class="pairbtn" data-uppair="${name}|${ui}|${pi}"><b>${lab}</b><br><span class="hint">${eff}</span></button>`;
+    }).join("");
+    return `<div class="upedit"><div class="uprowsel">${lvls}</div><div class="uprowsel">${cats}</div><div class="pairs">${pairs}</div></div>`;
+  }).join("");
+  return `<div class="upwrap">${rows}<button class="addmini" data-addup="${name}">+ ⬆ upgrade</button></div>`;
+}
+
+function render(){ save();
+  document.getElementById("campaign").innerHTML=campaignHTML();
+  pick.innerHTML=LEVELS.map(lv=>{
+    const opts=levelPool(lv).map(m=>`<option value="${esc(m.name)}" ${m.name===state.active?'selected':''}>${m.name}${m.badge?' '+m.badge:''}${state.campaign[lv]===m.name?' ✓':''}</option>`).join("");
+    return `<optgroup label="Level ${lv}">${opts}</optgroup>`;
+  }).join("");
+  const m=mon(), f=fs();
+  document.getElementById("timerbar").innerHTML=timerbarHTML();
+  document.getElementById("monbar").innerHTML=monbarHTML();
+
+  const classNames=(D.classes||[]).map(c=>c.name);
+  party.innerHTML = state.party.map((name,idx)=>{ const c=charFor(name);
+    const opts=classNames.map(cn=>`<option value="${esc(cn)}" ${cn===name?'selected':''}>${cn}</option>`).join("")
+      + (classNames.includes(name)?'':`<option value="${esc(name)}" selected>${esc(name)} (custom)</option>`);
+    return `<div class="partyrow"><select data-pname="${idx}">${opts}</select>
+      <div class="pstat"><label>L</label><input type="number" data-cc="${name}" data-cf="level" value="${c.level??''}" placeholder="1"></div>
+      <div class="pstat"><label>HP</label><input type="number" data-cc="${name}" data-cf="hp" value="${c.hp??''}" placeholder="–"></div>
+      <div class="pstat"><label>/Max</label><input type="number" data-cc="${name}" data-cf="maxHp" value="${c.maxHp??''}" placeholder="–"></div>
+      <div class="pstat"><label>Arm</label><input type="number" data-cc="${name}" data-cf="armor" value="${c.armor??''}" placeholder="0"></div>
+      <button class="prx" data-premove="${idx}">✕</button></div>`; }).join("")
+    + `<button class="addp" id="addParty">+ character</button>`;
+
+  cards.innerHTML = state.party.map(name=>cardHTML(name)).join("");
+
+  turnbox.innerHTML = f.turnLog || `<span class="hint">Set each character's <b>Trace</b> + <b>Hack</b>, tap <b>⋯</b> for bleed/heal/gives/upgrades, then <b>▶ Resolve</b> (pinned below). Health updates itself from the ICE's attack.</span>`;
+  document.getElementById("roundPill").textContent="round "+f.round;
+  document.getElementById("preview").innerHTML=previewHTML();
+  roundNote.value=f.roundNote||"";
+
+  statuses.innerHTML = Object.keys(f.statuses).map(n=>
+    `<div class="chip"><span class="cn">${n}</span><button class="cbtn" data-stdec="${n}">–</button><span class="cv">${f.statuses[n]}</span><button class="cbtn" data-stinc="${n}">+</button><button class="cx" data-stx="${n}">×</button></div>`).join("")
+    + `<button class="addst" id="addStatus">+ status</button>`;
+
+  log.innerHTML = f.log.length ? f.log.map(e=>{
+    const perils=(e.rows||[]).map(r=>`${r.name} T${r.peril||0}`).join(" ");
+    return `<div class="logrow"><span class="r">R${e.round}</span>${e.elapsed!=null?` <span class="nt">${fmtTime(e.elapsed)}</span>`:''} · atk ${e.partyAtk}+bl ${e.bleed}${e.staticAdd?`+st ${e.staticAdd}`:''} · hit ${(e.targets&&e.targets.length)?e.targets.join("/"):"—"} ${e.atk} · monWnd ${monWounds(e.hp)} · br ${e.breach}`
+    + `<br><span class="nt">peril: ${perils||'—'}</span>`
+    + (e.taken&&Object.keys(e.taken).length?`<br><span class="nt">taken: ${Object.keys(e.taken).map(n=>`${n} ${e.taken[n]}`).join(", ")}</span>`:'')
+    + (e.selfBleedDmg&&Object.keys(e.selfBleedDmg).length?`<br><span class="nt" style="color:var(--red)">🔥 self-bleed: ${Object.keys(e.selfBleedDmg).map(n=>`${n} −${e.selfBleedDmg[n]}`).join(", ")}</span>`:'')
+    + (e.healed&&Object.keys(e.healed).length?`<br><span class="nt" style="color:var(--green)">healed: ${Object.keys(e.healed).map(n=>`${n} +${e.healed[n].amt}`).join(", ")}</span>`:'')
+    + (e.note?`<br><span class="nt">${e.note}</span>`:'')
+    + (e.outcome?` <span class="o ${e.outcome}">${e.outcome==='win'?'· WIN':'· LOSS'}</span>`:'')+`</div>`;
+  }).join("") : `<div class="logrow nt">No rounds logged yet.</div>`;
+
+  notes.value=f.notes||"";
+  document.getElementById("preview").innerHTML=previewHTML();
+}
+
+document.addEventListener("click", e=>{ const t=e.target, f=fs();
+  // --- tap a ICE stat number to SET it exactly (manual correction) ---
+  const setEl = t.closest && t.closest('[data-setstat]');
+  if(setEl){ const stat=setEl.dataset.setstat, m2=mon(), au=m2.auto||{};
+    const label = stat==='atk'?'Attack' : stat.charAt(0).toUpperCase()+stat.slice(1);
+    const cur = stat==='wounds'?monWounds(f.hp) : stat==='hp'?f.hp : stat==='breach'?f.breach : stat==='armor'?(f.armor||0) : stat==='bleed'?(f.statuses.Heat||0) : monBaseAtk(m2,f);
+    const raw = prompt('Set '+label+' for '+m2.name+':', cur);
+    if(raw!=null && raw.trim()!==''){ const v=parseInt(raw,10);
+      if(!isNaN(v)){
+        if(stat==='wounds') f.hp=(m2.hp||0)-Math.max(0,v);   // set Damage → hp = maxHP − wounds
+        else if(stat==='hp') f.hp=v;
+        else if(stat==='breach') f.breach=v;
+        else if(stat==='armor') f.armor=Math.max(0,v);
+        else if(stat==='bleed') f.statuses.Heat=Math.max(0,v);
+        else if(stat==='atk'){ f.atk=Math.max(0,v); if(au.tidalWrath||au.atkFormula) f.atkManual=true; }
+        save(); render();
+      }
+    }
+    return;
+  }
+  // --- tap a character's HP to SET it exactly ---
+  const shp = t.closest && t.closest('[data-sethp]');
+  if(shp){ const nm=shp.dataset.sethp, c=charFor(nm); const curW=charWounds(c);
+    const raw = prompt('Set Damage for '+nm+(c.maxHp!=null?' (max '+c.maxHp+')':'')+':', curW==null?0:curW);
+    if(raw!=null && raw.trim()!==''){ const v=parseInt(raw,10);
+      if(!isNaN(v)){ if(c.maxHp!=null){ c.hp=c.maxHp-Math.max(0,v); } else { c.hp=v; } save(); render(); } }   // set Damage → hp = maxHP − wounds
+    return;
+  }
+  if(t.dataset.hp!==undefined){ f.hp+=(+t.dataset.hp); updateLive(); save(); }
+  else if(t.dataset.br!==undefined){ f.breach+=(+t.dataset.br); updateLive(); save(); }
+  else if(t.dataset.atk!==undefined){ f.atk=Math.max(0,(f.atk!=null?f.atk:baseAtk(mon()))+(+t.dataset.atk)); updateLive(); save(); }
+  else if(t.dataset.arm!==undefined){ f.armor=Math.max(0,(f.armor||0)+(+t.dataset.arm)); updateLive(); save(); }
+  else if(t.dataset.pierceall!==undefined){ const r=rowFor(f,t.dataset.pierceall); r.ignoreAll=!r.ignoreAll; save(); render(); }
+  else if(t.dataset.st!==undefined){ const n=t.dataset.st; f.statuses[n]=Math.max(0,(f.statuses[n]||0)+(+t.dataset.d)); updateLive(); render(); }
+  else if(t.dataset.perilset!==undefined){ const [nm,pv]=t.dataset.perilset.split("|"); rowFor(f,nm).peril=+pv; save(); render(); }
+  else if(t.dataset.stlth!==undefined){ const [nm,d]=t.dataset.stlth.split("|"); f.stealth=f.stealth||{};
+    f.stealth[nm]=Math.max(0,(f.stealth[nm]||0)+(+d)); save(); render(); }
+  else if(t.dataset.sbld!==undefined){ const [nm,d]=t.dataset.sbld.split("|"); f.selfBleed=f.selfBleed||{};
+    f.selfBleed[nm]=Math.max(0,(f.selfBleed[nm]||0)+(+d)); save(); render(); }
+  else if(t.dataset.fat!==undefined){ const [nm,d]=t.dataset.fat.split("|"); const cc=charFor(nm); cc.fatigue=Math.max(0,(cc.fatigue||0)+(+d)); save(); render(); }
+  else if(t.dataset.frest!==undefined){ const cc=charFor(t.dataset.frest); cc.fatigue=0; save(); render(); }
+  else if(t.dataset.more!==undefined){ openCards[t.dataset.more]=!openCards[t.dataset.more]; render(); }
+  else if(t.dataset.addup!==undefined){ const r=rowFor(f,t.dataset.addup); r.ups=r.ups||[]; r.ups.push({level:2,category:"Health",pair:null}); openCards[t.dataset.addup]=true; save(); render(); }
+  else if(t.dataset.uplv!==undefined){ const [nm,ui,L]=t.dataset.uplv.split("|"); rowFor(f,nm).ups[+ui].level=+L; save(); render(); }
+  else if(t.dataset.upcat!==undefined){ const [nm,ui,C]=t.dataset.upcat.split("|"); const u=rowFor(f,nm).ups[+ui]; u.category=C; u.pair=null; save(); render(); }
+  else if(t.dataset.uppair!==undefined){ const [nm,ui,pi]=t.dataset.uppair.split("|"); const u=rowFor(f,nm).ups[+ui]; const cls=classOf(nm);
+    const pr=cls?pairsFor(cls,u.category)[+pi]:null; if(pr){ u.pair=pr.map(s=>({skill:s.skill, lane:s.lane, eff:(s.tiers||{})['L'+u.level]||''})); } save(); render(); }
+  else if(t.dataset.uprm!==undefined){ const [nm,ui]=t.dataset.uprm.split("|"); rowFor(f,nm).ups.splice(+ui,1); save(); render(); }
+  else if(t.dataset.rep!==undefined){ const nm=t.dataset.rep;
+    if(f.last&&f.last[nm]){ f.inputs[nm]=JSON.parse(JSON.stringify(f.last[nm])); openCards[nm]=true; save(); render(); }
+    else { f.turnLog='<span class="hint">No previous turn to repeat yet for '+nm+'.</span>'; render(); } }
+  else if(t.dataset.perm!==undefined){ const r=rowFor(f,t.dataset.perm); r.matkPerm=!r.matkPerm; save(); render(); }
+  else if(t.dataset.recover!==undefined){ const nm=t.dataset.recover, c=charFor(nm); if(c.maxHp!=null){ c.hp=Math.min(c.maxHp,(c.hp||0)+4); } c.fatigue=0; if(f.selfBleed) f.selfBleed[nm]=0; save(); render(); }   // Recover = +4 (Downed only), a free Reboot (clears Burnout), AND clears all self-Heat wounds (forced Recover)
+  else if(t.dataset.addgive!==undefined){ const r=rowFor(f,t.dataset.addgive); r.gives=r.gives||[]; r.gives.push({kind:"Cred",amt:1,to:[]}); openCards[t.dataset.addgive]=true; save(); render(); }
+  else if(t.dataset.grm!==undefined){ const [nm,gi]=t.dataset.grm.split("|"); rowFor(f,nm).gives.splice(+gi,1); save(); render(); }
+  else if(t.dataset.gt!==undefined){ const [nm,gi,pn]=t.dataset.gt.split("|"); const g=rowFor(f,nm).gives[+gi];
+    g.to=g.to||[]; const k=g.to.indexOf(pn); if(k>=0) g.to.splice(k,1); else g.to.push(pn); save(); render(); }
+  else if(t.dataset.stinc){ f.statuses[t.dataset.stinc]=(f.statuses[t.dataset.stinc]||0)+1; render(); }
+  else if(t.dataset.stdec){ f.statuses[t.dataset.stdec]=Math.max(0,(f.statuses[t.dataset.stdec]||0)-1); render(); }
+  else if(t.dataset.stx){ delete f.statuses[t.dataset.stx]; render(); }
+  else if(t.id==="addStatus"){ const n=prompt("Status name (e.g. Flag, Enrage, Regen):"); if(n&&n.trim()){ f.statuses[n.trim()]=f.statuses[n.trim()]||0; render(); } }
+  else if(t.id==="nextRound"){ resolveTurn(); }
+  else if(t.id==="addParty"){ const names=(D.classes||[]).map(c=>c.name);
+    const avail=names.find(n=>!state.party.includes(n))||names[0]||("Char "+(state.party.length+1)); state.party.push(avail); render(); }
+  else if(t.dataset.premove!==undefined){ if(state.party.length>1){ state.party.splice(+t.dataset.premove,1); render(); } }
+  else if(t.dataset.golvl!==undefined){ const lv=+t.dataset.golvl; if(state.campaign[lv]){ state.active=state.campaign[lv]; render(); } }
+  else if(t.dataset.rolllvl!==undefined){ const lv=+t.dataset.rolllvl; const old=state.campaign[lv]; const nn=rollLevelDiff(lv);
+    state.campaign[lv]=nn; if(state.active===old) state.active=nn; render(); }
+  else if(t.id==="rollAll"){ if(confirm("Roll a NEW run? Picks a fresh random ICE for every level. (Per-ICE fight logs are kept, nothing is erased.)")){
+    state.campaign=rollCampaign(); state.active=state.campaign[LEVELS[0]]; render(); } }
+  else if(t.id==="timerToggle"){ timerToggle(f); render(); }
+  else if(t.id==="timerReset"){ if(confirm("Recompile the stopwatch for "+state.active+"?")){ timerReset(f); render(); } }
+  else if(t.id==="newFight"){ if(confirm("Recompile "+state.active+" to full HP / Lockdown and CLEAR its log + timer?")){ resetFight(); render(); } }
+  else if(t.id==="resetAll"){ if(confirm("RESET ENTIRE PLAYTEST?\n\nClears every ICE's fight log + timer, restores all party members to full HP, and clears Burnout. This cannot be undone (export first if you want the data).")){
+    state.fights={};
+    state.party.forEach(nm=>{ const c=charFor(nm); if(c.maxHp!=null) c.hp=c.maxHp; c.fatigue=0; });
+    render(); } }
+  else if(t.id==="exportBtn"){ const out=document.getElementById("exportOut"); out.value=buildExport(); out.style.display="block"; out.select();
+    try{ navigator.clipboard.writeText(out.value); }catch(_){}
+    try{ const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([out.value],{type:"text/plain"})); a.download="runedelve-playtest.txt"; a.click(); }catch(_){} }
+});
+pick.addEventListener("change", e=>{ state.active=e.target.value; render(); });
+document.addEventListener("change", e=>{ const t=e.target, f=fs();
+  if(t.dataset.pname!==undefined){ state.party[+t.dataset.pname]=t.value; save(); render(); }
+  else if(t.dataset.gk!==undefined){ const [nm,gi]=t.dataset.gk.split("|"); rowFor(f,nm).gives[+gi].kind=t.value; save(); }
+});
+document.addEventListener("input", e=>{ const t=e.target, f=fs();
+  if(t.dataset.cg && t.dataset.f){ rowFor(f,t.dataset.cg)[t.dataset.f]=parseInt(t.value,10)||0; save(); updateLive(); }
+  else if(t.dataset.ga!==undefined){ const [nm,gi]=t.dataset.ga.split("|"); rowFor(f,nm).gives[+gi].amt=parseInt(t.value,10)||0; save(); updateLive(); }
+  else if(t.dataset.up!==undefined){ rowFor(f,t.dataset.up).upgrade=t.value; save(); }
+  else if(t.dataset.cc && t.dataset.cf){ const c=charFor(t.dataset.cc);
+    c[t.dataset.cf]=(t.value===""?(t.dataset.cf==="armor"||t.dataset.cf==="level"?0:null):parseInt(t.value,10)||0); save(); updateLive(); }
+});
+roundNote.addEventListener("input", e=>{ fs().roundNote=e.target.value; save(); });
+notes.addEventListener("input", e=>{ fs().notes=e.target.value; save(); });
+
+// live tick — refresh only the clock readout each second while running (no full re-render)
+setInterval(()=>{ const f=fs(); const t=timerOf(f); if(t.running){ const el=document.getElementById("tval"); if(el) el.textContent=fmtTime(timerElapsed(f)); } }, 1000);
+
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>NETDIVE — Character Sheet</title>
+<style>
+  :root{
+    --bg:#15171c; --panel:#1e2128; --panel2:#262a33; --line:#333845;
+    --ink:#e8eaed; --dim:#9aa0ab; --accent:#e0a83c;
+    --red:#e05a4d; --orange:#e08a3c; --green:#3cc46a; --blue:#4aa3e0; --yellow:#e0c23c; --purple:#b06fe0;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  body{margin:0; background:var(--bg); color:var(--ink);
+    font:15px/1.45 -apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif; padding-bottom:40px;}
+  .wrap{max-width:560px; margin:0 auto; padding:10px;}
+  h1,h2,h3{margin:0;}
+  .muted{color:var(--dim);}
+
+  /* class tabs */
+  .tabs{display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px;}
+  .tab{flex:1 1 21%; min-width:72px; padding:9px 4px; text-align:center; background:var(--panel); border:1px solid var(--line);
+    border-radius:9px; font-weight:700; font-size:12.5px; color:var(--dim); cursor:pointer;}
+  .tab.on{color:#111; background:var(--accent); border-color:var(--accent);}
+
+  /* header + stats */
+  .hdr{display:flex; align-items:baseline; justify-content:space-between; margin-bottom:8px;}
+  .hdr h1{font-size:22px; letter-spacing:.5px;}
+  .reset{font-size:11px; color:var(--dim); background:none; border:1px solid var(--line);
+    border-radius:7px; padding:4px 8px; cursor:pointer;}
+  .stats{display:flex; gap:8px; margin-bottom:10px;}
+  .stat{flex:1; background:var(--panel); border:1px solid var(--line); border-radius:10px;
+    padding:8px 6px; text-align:center;}
+  .stat .v{font-size:22px; font-weight:800; line-height:1;}
+  .stat .v.editv{cursor:pointer; text-decoration:underline dotted var(--line); text-underline-offset:3px;}
+  .stat .l{font-size:10px; color:var(--dim); text-transform:uppercase; letter-spacing:.5px; margin-top:3px;}
+
+  /* xp bar */
+  .xp{display:flex; align-items:center; gap:10px; background:var(--panel); border:1px solid var(--line);
+    border-radius:10px; padding:9px 12px; margin-bottom:12px;}
+  .xp .big{font-size:24px; font-weight:800; min-width:42px; text-align:center;}
+  .xp .big.neg{color:var(--red);}
+  .xp .lab{font-size:11px; color:var(--dim); text-transform:uppercase; letter-spacing:.5px;}
+  .xpbtns{margin-left:auto; display:flex; gap:6px; align-items:center;}
+  .rnd{width:34px; height:34px; border-radius:9px; border:1px solid var(--line); background:var(--panel2);
+    color:var(--ink); font-size:20px; font-weight:700; cursor:pointer; line-height:1;}
+
+  .sec-title{font-size:11px; text-transform:uppercase; letter-spacing:1px; color:var(--dim);
+    margin:14px 4px 6px;}
+
+  /* my skills cards */
+  .skill-card{background:var(--panel); border:1px solid var(--line); border-left-width:4px; border-radius:10px;
+    padding:9px 12px; margin-bottom:8px;}
+  .skill-card .top{display:flex; justify-content:space-between; align-items:baseline; gap:8px;}
+  .skill-card .nm{font-weight:700; font-size:14px;}
+  .skill-card .lv{font-size:11px; font-weight:700; color:var(--accent); white-space:nowrap;}
+  .skill-card .sub{font-size:11px; color:var(--dim); margin-top:1px;}
+  .skill-card .eff{font-size:14px; margin-top:5px; font-weight:600;}
+  .skill-card .ladder{margin-top:7px; border-top:1px dashed var(--line); padding-top:6px;}
+  .rung{display:flex; gap:8px; font-size:11.5px; color:var(--dim); padding:2px 0;}
+  .rung .rl{font-weight:700; min-width:22px; color:var(--line);}
+  .rung.on{color:var(--ink); font-weight:600;} .rung.on .rl{color:var(--accent);}
+  .empty{color:var(--dim); font-size:13px; padding:6px 4px;}
+
+  /* combat */
+  .combat-hd{display:flex; justify-content:space-between; align-items:center; margin:14px 4px 6px;}
+  .combat-hd .t{font-size:11px; text-transform:uppercase; letter-spacing:1px; color:var(--dim);}
+  .newfight{font-size:10px; color:var(--dim); background:none; border:1px solid var(--line); border-radius:7px; padding:3px 8px; cursor:pointer;}
+  .wound{background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:10px 12px; margin-bottom:8px;}
+  .wound.down{border-color:var(--red);}
+  .wlab{font-size:11px; text-transform:uppercase; letter-spacing:.5px; color:var(--dim); margin-bottom:6px;}
+  .db{color:#111; background:var(--red); border-radius:5px; padding:1px 6px; font-weight:800; margin-left:6px; letter-spacing:0;}
+  .wrow{display:flex; align-items:center; gap:10px;}
+  .winput{width:66px; text-align:center; font-size:22px; font-weight:800; background:var(--panel2);
+    color:var(--ink); border:1px solid var(--line); border-radius:8px; padding:5px;}
+  .wmax{font-size:15px; color:var(--dim); font-weight:600;}
+  .bar{height:8px; background:var(--panel2); border-radius:5px; margin-top:9px; overflow:hidden;}
+  .bar .fill{height:100%; border-radius:5px; transition:width .15s;}
+  .statuses{display:flex; flex-wrap:wrap; gap:6px;}
+  .chip{display:flex; align-items:center; gap:5px; background:var(--panel); border:1px solid var(--line);
+    border-radius:20px; padding:3px 4px 3px 11px;}
+  .chip .cn{font-size:12px; font-weight:600;}
+  .chip .cv{font-size:13px; font-weight:800; min-width:14px; text-align:center;}
+  .cbtn{width:24px; height:24px; border-radius:50%; border:1px solid var(--line); background:var(--panel2);
+    color:var(--ink); font-size:14px; cursor:pointer; line-height:1;}
+  .cx{border:none; background:none; color:var(--dim); font-size:13px; cursor:pointer; padding:0 3px;}
+  .addst{border:1px dashed var(--line); background:none; color:var(--dim); border-radius:20px;
+    padding:5px 13px; font-size:12px; cursor:pointer;}
+
+  /* level rows */
+  .lvl-row{display:flex; align-items:center; gap:10px; background:var(--panel); border:1px solid var(--line);
+    border-radius:10px; padding:8px 12px; margin-bottom:8px;}
+  .lvl-row .ic{font-size:18px; width:22px; text-align:center;}
+  .lvl-row .nm{font-weight:700; font-size:13px; min-width:78px;}
+  .pips{display:flex; gap:4px;}
+  .pip{width:13px; height:13px; border-radius:50%; border:1.5px solid var(--line); background:transparent;}
+  .pip.on{background:var(--accent); border-color:var(--accent);}
+  .lvl-btns{margin-left:auto; display:flex; gap:6px; align-items:center;}
+  .lvlup{padding:6px 9px; border-radius:8px; border:1px solid var(--accent); background:transparent;
+    color:var(--accent); font-size:11px; font-weight:700; cursor:pointer; white-space:nowrap;}
+  .lvlup:disabled{opacity:.35; border-color:var(--line); color:var(--dim); cursor:default;}
+  .lvldn{width:30px; height:30px; border-radius:8px; border:1px solid var(--line); background:var(--panel2);
+    color:var(--dim); font-size:16px; cursor:pointer;}
+
+  /* picker */
+  details{background:var(--panel); border:1px solid var(--line); border-radius:10px; margin-bottom:8px; overflow:hidden;}
+  summary{padding:10px 12px; font-weight:700; font-size:13px; cursor:pointer; list-style:none;}
+  summary::-webkit-details-marker{display:none;}
+  summary::after{content:"▾"; float:right; color:var(--dim);}
+  details[open] summary::after{content:"▴";}
+  .pick{padding:0 8px 8px;}
+  .pick-item{display:flex; align-items:flex-start; gap:9px; padding:8px; border-top:1px solid var(--line); cursor:pointer;}
+  .pick-item .box{width:20px; height:20px; border-radius:6px; border:1.5px solid var(--line);
+    flex:none; display:flex; align-items:center; justify-content:center; font-size:13px; margin-top:2px;}
+  .pick-item.sel .box{background:var(--accent); border-color:var(--accent); color:#111;}
+  .pick-item.sel{background:#23211a; border-radius:8px;}
+  .pick-item .pn{font-weight:600; font-size:13px;}
+  .pick-item .pf{font-size:11px; color:var(--dim);}
+  /* two-column lane pair */
+  .paircols{display:flex; gap:8px; flex:1; min-width:0;}
+  .skillpair{display:flex; gap:8px; margin-bottom:8px;}
+  .lanecol{flex:1; min-width:0; background:var(--panel2); border:1px solid var(--line); border-left-width:3px;
+    border-radius:8px; padding:7px 8px;}
+  .lanecol .ln{font-weight:700; font-size:12.5px; line-height:1.3;}
+  .lanecol .lsk{font-size:10px; color:var(--dim); margin:1px 0 5px;}
+  .lanecol .lt{font-size:11px; line-height:1.4; margin-top:2px; color:var(--dim);}
+  .lanecol .lt b{color:var(--accent); margin-right:3px;}
+  .lanecol .lt.cur{color:var(--ink); font-weight:600;}
+  .lanecol .lt.cur b{color:var(--green);}
+  .kit-item{padding:7px 4px; border-top:1px solid var(--line); font-size:13px;}
+  .kit-item:first-child{border-top:none;}
+  .kit-item b{font-weight:700;}
+  .dot{display:inline-block; width:9px; height:9px; border-radius:50%; margin-right:5px; vertical-align:middle;}
+  /* compact combat cells (Damage · Ghost · Cred-to-spend) — same footprint as the stat boxes */
+  .cstat{position:relative;}
+  .cstat .cval{font-size:20px; font-weight:800; line-height:1; display:flex; align-items:baseline; justify-content:center; gap:1px;}
+  .cstat .cin{width:48px; text-align:center; font-size:20px; font-weight:800; background:var(--panel2); color:var(--ink); border:1px solid var(--line); border-radius:6px; padding:3px 2px;}
+  .cstat .sub2{font-size:11px; color:var(--dim); font-weight:600;}
+  .cstat .cv2.neg{color:var(--red);}
+  .ministep{display:flex; gap:5px; justify-content:center; margin-top:6px;}
+  .ministep button{width:30px; height:24px; border-radius:6px; border:1px solid var(--line); background:var(--panel2); color:var(--ink); font-size:15px; font-weight:700; line-height:1; cursor:pointer;}
+  .ministep button:disabled{opacity:.3; cursor:default;}
+  .stat .lvtag{font-size:11px; font-weight:700; color:var(--ink); margin-top:6px;}
+  .stat .nextcost{font-size:9px; color:var(--accent); margin-top:2px; letter-spacing:.3px; min-height:11px;}
+  .cstat .wbar{height:3px; background:var(--panel2); border-radius:2px; margin-top:6px; overflow:hidden;}
+  .cstat .wbar .fill{height:100%;}
+  .cstat.down{border-color:var(--red);}
+  .cstat .down-tag{position:absolute; top:3px; right:4px; font-size:8px; font-weight:800; color:var(--red); border:1px solid var(--red); border-radius:4px; padding:0 3px;}
+  /* fatigue */
+  .frowtop{display:flex; align-items:center; gap:5px; flex-wrap:wrap; margin-bottom:8px;}
+  .fsw{width:22px;height:22px;border-radius:6px;border:2px solid var(--line);cursor:pointer;padding:0;}
+  .fsw.on{border-color:var(--ink);}
+  .frow{display:flex; align-items:center; gap:8px; padding:5px 0; border-top:1px solid var(--line);}
+  .frow .fnm{flex:1; font-size:12.5px; font-weight:600;}
+  .fcubes{display:flex; gap:3px; align-items:center; min-width:36px;}
+  .fcube{width:16px;height:16px;border-radius:4px;border:1px solid #0007;cursor:pointer;padding:0;}
+  .fadd{width:30px;height:30px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);font-size:17px;font-weight:700;cursor:pointer;line-height:1;}
+  .frest{margin-left:auto; font-size:11px; color:var(--accent); background:none; border:1px solid var(--accent); border-radius:7px; padding:5px 10px; cursor:pointer;}
+  .fcost{font-size:11px; margin-left:6px; white-space:nowrap;}
+  .foot{text-align:center; color:var(--dim); font-size:10px; margin-top:16px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="tabs" id="tabs"></div>
+
+  <div class="hdr">
+    <h1 id="cname"></h1>
+    <button class="reset" id="reset">reset</button>
+  </div>
+
+  <div class="stats" id="stats"></div>
+
+  <div class="combat-hd"><span class="t">Combat</span></div>
+  <div id="combat"></div>
+
+  <details style="margin-top:6px" id="bagWrap">
+    <summary>🎲 Bag draw — pull random cubes for this character</summary>
+    <div class="pick" id="bag"></div>
+  </details>
+
+  <div class="sec-title">My skills (at current levels)</div>
+  <div id="mySkills"></div>
+
+  <div class="sec-title">Pick your pair — one per category <span style="text-transform:none;letter-spacing:0">(mandatory · no mixing · switch only at L4)</span></div>
+  <div id="pickers"></div>
+
+  <details style="margin-top:14px">
+    <summary>📖 Trace &amp; Ghost — quick rules</summary>
+    <div style="font-size:12px;line-height:1.55;color:var(--dim);padding:2px 12px 12px">
+      <p style="margin:6px 0"><b style="color:var(--ink)">Trace</b> = how badly the ICE wants <i>you</i>. Each round it strikes the <b>highest-Trace</b> character(s). Your Trace = the number printed on the action you took. Direct damage is loud (high Trace); bleed &amp; helping allies are quieter; defending only yourself is silent (T0). 2+ on a line split the hit; a lone target eats it all. At <b style="color:var(--green)">T0 you're untargetable</b> — the ICE can't hit you (unless it's a party-wide / un-splittable boss, which still hits everyone).</p>
+      <p style="margin:6px 0"><b style="color:var(--ink)">👻 Ghost (the Rogue play)</b> — build tokens with <b>Vanish</b>. Each token is <b>−1 Trace, passive, every round</b> (track it in Combat above). Your stealth is <b>wiped — all tokens — the moment you</b>: take damage · are targeted at all (even if your Firewall fully blocks the hit) · or take a <b>loud action (base Trace 4 or 5)</b>. The −Trace still counts the round you break it: 3 tokens + a T4 strike lands at <b>T1</b> that round, then you're exposed next round. <b>Ambush</b> cashes your whole stack into one hit (always loud, so it spends your cover).</p>
+    </div>
+  </details>
+
+  <div class="foot"><a href="ICE.html" style="color:var(--accent)">⚔ ICE tracker →</a> · saves on this device · v11 · 8 classes · bag draw · compact layout</div>
+</div>
+
+<script src="netdive_data.js?v=1"></script>
+<script>
+const D = window.NETDIVE_DATA;
+const CATS = ["Health","Defense","Experience"];
+const COLOR = {red:"#e05a4d",orange:"#e08a3c",green:"#3cc46a",blue:"#4aa3e0",yellow:"#e0c23c",purple:"#b06fe0"};
+const CATCOLOR = {Health:"var(--red)", Defense:"var(--blue)", Experience:"var(--yellow)"};
+const KEY = "runedelve_sheet_v1";
+let fatColor = "red";   // currently-selected color for adding a Burnout cube
+
+function load(){ try{ return JSON.parse(localStorage.getItem(KEY)) || {}; }catch(e){ return {}; } }
+function save(s){ localStorage.setItem(KEY, JSON.stringify(s)); }
+let state = load();
+if(!state.active) state.active = D.classes[0].name;
+function cls(){ return D.classes.find(c=>c.name===state.active); }
+function cs(){ // per-class state, lazily created
+  state.perClass = state.perClass || {};
+  if(!state.perClass[state.active])
+    state.perClass[state.active] = {levels:{Health:1,Defense:1,Experience:1}, earned:0, pairs:{Health:null,Defense:null,Experience:null}, wounds:0, statuses:{Malware:0}};
+  const s = state.perClass[state.active];
+  if(!s.pairs) s.pairs = {Health:null,Defense:null,Experience:null};   // migrate from old per-lane picks
+  if(!s.fatigue) s.fatigue = {};   // {baseSkillName: [colorName,...]} — delve-persistent Burnout cubes
+  if(!s.bonus) s.bonus = {Health:0,Defense:0,Experience:0};   // manual permanent bonus / error-correction on top of the level formula
+  return s;
+}
+// --- mandatory lane-PAIRS (one lane per color, locked together) ---
+function pairsFor(cat){ const arr=cls().lanes.filter(l=>l.category===cat);
+  // pair by COLOR, not by list position — one lane per color, locked together.
+  // (Robust even when a class groups its lanes 3-of-a-color instead of alternating, e.g. Overclock.)
+  const colors=[...new Set(arr.map(l=>l.colorClass))]; const out=[];
+  if(colors.length===2){ const a=arr.filter(l=>l.colorClass===colors[0]), b=arr.filter(l=>l.colorClass===colors[1]);
+    for(let i=0;i<Math.min(a.length,b.length);i++) out.push([a[i],b[i]]); return out; }
+  for(let i=0;i<arr.length;i+=2){ if(arr[i]&&arr[i+1]) out.push([arr[i],arr[i+1]]); } return out; }
+function activePair(cat){ const idx=cs().pairs[cat]; return idx==null ? null : (pairsFor(cat)[idx]||null); }
+function laneForBase(bk){ const pr=activePair(bk.category); return pr ? (pr.find(l=>l.colorClass===colorOf(bk.color))||null) : null; }
+function pairEditable(cat){ const lv=cs().levels[cat]; return lv<2 || lv===4; }   // choose before L2, switch only at L4
+const costTo = (cat,L) => (D.levelCost[cat]||{})[String(L)] || 0;   // cost to advance category TO level L
+function spent(){ let t=0; const lv=cs().levels; for(const c of CATS) for(let L=2;L<=lv[c];L++) t+=costTo(c,L); return t; }
+function statBase(cat){ const lv=cs().levels[cat]; const s=D.stat[cat];
+  return (s.fromBase ? cls().baseHP : 0) + s.perLevel*(lv-1); }
+function statVal(cat){ return statBase(cat) + ((cs().bonus&&cs().bonus[cat])||0); }   // level formula + any manual permanent bonus/correction
+
+// --- 🎲 Bag draw (per-character), ported from the desktop tool ---
+const CUBEHEX={R:"#e05a4d",O:"#e08a3c",G:"#3cc46a",B:"#4aa3e0",Y:"#e0c23c",P:"#b06fe0",S:"#7d828c",C:"#5a2d2d"};
+const CUBEFG={G:"#111",Y:"#111"};
+const SKILLCUBES=["R","O","G","B","Y","P"];
+const CUBENAME={R:"Red",O:"Orange",G:"Green",B:"Blue",Y:"Yellow",P:"Purple",S:"Lag",C:"Malware"};
+let bagColor="R", bagMsg="";
+function bagOf(){ const s=cs(); if(!s.bag) s.bag={};
+  const b=s.bag; if(!b.pile) b.pile=SKILLCUBES.flatMap(c=>[c,c]); if(!b.discard) b.discard=[];
+  if(!b.hand) b.hand=[]; if(b.resets==null) b.resets=0; if(b.n==null) b.n=3; return b; }
+function bagShuffle(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+function bagResetPile(b){ b.pile=b.pile.concat(b.discard); b.discard=[]; bagShuffle(b.pile); b.resets++; }
+function bagDraw(b){ const notes=[];
+  if(b.hand.length){ b.discard=b.discard.concat(b.hand); b.hand=[]; }   // auto-deplete last hand
+  const drawn=[];
+  for(let i=0;i<(b.n||3);i++){
+    if(!b.pile.length){ if(!b.discard.length){ notes.push("out of cubes"); break; }
+      bagResetPile(b); notes.push("RESET (+1 — add a Burnout cube)"); }
+    const cube=b.pile.splice(Math.floor(Math.random()*b.pile.length),1)[0]; drawn.push(cube);
+    if(cube==="C"){ b.discard.push("C"); notes.push("Malware spreads → +1 to discard"); }
+  }
+  b.hand=drawn; return {drawn,notes}; }
+function bagCube(c,big){ const hex=CUBEHEX[c], fg=CUBEFG[c]||"#fff", sz=big?26:18, fs=big?14:11;
+  return `<span style="display:inline-flex;align-items:center;justify-content:center;width:${sz}px;height:${sz}px;border-radius:5px;background:${hex};color:${fg};font-weight:800;font-size:${fs}px;border:1px solid #0006;margin:2px;">${c}</span>`; }
+function bagComp(pile){ if(!pile.length) return '<span style="color:var(--dim)">—</span>';
+  return ["R","O","G","B","Y","P","S","C"].filter(c=>pile.includes(c)).map(c=>
+    `${bagCube(c,false)}<span style="font-size:10px;color:var(--dim);margin-right:6px">×${pile.filter(x=>x===c).length}</span>`).join(""); }
+function renderBag(){ const el=document.getElementById("bag"); if(!el) return; const b=bagOf();
+  const total=b.pile.length+b.discard.length+b.hand.length;
+  const colorSel=SKILLCUBES.map(c=>`<button data-bcolor="${c}" title="${CUBENAME[c]}" style="width:22px;height:22px;border-radius:6px;border:2px solid ${bagColor===c?'var(--ink)':'#0006'};background:${CUBEHEX[c]};color:${CUBEFG[c]||'#fff'};font-weight:800;font-size:11px;cursor:pointer;padding:0">${c}</button>`).join("");
+  el.innerHTML=`
+    <div style="font-size:11px;color:var(--dim);margin:2px 0 6px">bag ${b.pile.length} · discard ${b.discard.length} · total ${total} · resets ${b.resets}</div>
+    <div class="wound" style="margin-bottom:8px"><div class="wlab">Your draw</div>
+      <div style="min-height:30px">${b.hand.length?b.hand.map(c=>bagCube(c,true)).join(""):'<span style="color:var(--dim)">— tap Draw —</span>'}</div>
+      ${bagMsg?`<div style="font-size:11px;color:var(--dim);margin-top:6px">${bagMsg}</div>`:''}</div>
+    <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:8px">
+      <button class="cbtn" data-bn="-1">–</button><span style="font-weight:800;min-width:14px;text-align:center">${b.n}</span><button class="cbtn" data-bn="1">+</button>
+      <button class="lvlup" data-bdraw="1">🎲 Draw ${b.n}</button>
+      <button class="newfight" data-bdep="1">Deplete → discard</button>
+      <button class="newfight" data-brst="1">Recompile</button></div>
+    <div style="font-size:11px;color:var(--dim);margin:2px 0">In bag: ${bagComp(b.pile.slice().sort())}</div>
+    <div style="font-size:11px;color:var(--dim);margin:2px 0 8px">Discard: ${bagComp(b.discard.slice().sort())}</div>
+    <div style="display:flex;gap:5px;align-items:center;flex-wrap:wrap">
+      <span style="font-size:11px;color:var(--dim)">Color:</span>${colorSel}
+      <button class="newfight" data-badd="1">+ Cube</button>
+      <button class="newfight" data-bcull="1">Cull</button>
+      <button class="newfight" data-bstress="1">+ Lag</button>
+      <button class="newfight" data-bcorr="1">+ Malware</button>
+      <button class="newfight" data-bcleanse="1">Purge</button>
+      <button class="newfight" data-brest="1">Reboot</button>
+      <button class="newfight" data-bnew="1">New bag</button></div>`;
+}
+
+function render(){
+  save(state);
+  // tabs
+  tabs.innerHTML = D.classes.map(c=>
+    `<div class="tab ${c.name===state.active?'on':''}" data-c="${c.name}">${c.name}</div>`).join("");
+  cname.textContent = `${cls().name.toUpperCase()}  ·  HP ${cls().baseHP}`;
+
+  // stats — each box also carries that lane's level + next-level cost + −/+ (leveling lives here now)
+  stats.innerHTML = CATS.map(cat=>{
+    const s=D.stat[cat]; const lv=cs().levels[cat]; const next=lv<5?costTo(cat,lv+1):null;
+    const bonus=(cs().bonus&&cs().bonus[cat])||0;
+    return `<div class="stat">
+      <div class="v editv" data-setcore="${cat}" title="Tap to set exact ${s.label} — permanent, survives level-ups (armor gains / fix errors)">${s.icon} ${cat==='Experience'?'+':''}${statVal(cat)}</div>
+      <div class="l">${s.label}${bonus?` <span style="color:var(--accent)">(${bonus>0?'+':''}${bonus})</span>`:''}</div>
+      <div class="lvtag">Lv ${lv}</div>
+      <div class="nextcost">${lv<5?`L${lv+1} · −${next} Cred`:'MAX'}</div>
+      <div class="ministep"><button data-dn="${cat}" ${lv<=1?'disabled':''}>–</button><button data-up="${cat}" ${lv>=5?'disabled':''}>+</button></div>
+    </div>`;
+  }).join("");
+
+  renderCombat();
+  renderBag();
+
+  // my skills — 3 paired rows (one per category, both colors side by side, like the picker).
+  // The current level's tier is highlighted; L1 = base-kit ability.
+  mySkills.innerHTML = CATS.map(cat=>{
+    const cols = cls().baseKit.filter(bk=>bk.category===cat).map(bk=>{
+      const col = COLOR[colorOf(bk.color)] || "var(--accent)";
+      const L = laneForBase(bk); const lv = cs().levels[cat]; const base = bk.effect;
+      const name = L ? L.lane : bk.skill;
+      const ladder = [1,2,3,4,5].map(i=>{
+        const txt = i===1 ? `${base} · T${bk.peril}` : (L ? (L.tiers["L"+i]||"—") : "—");
+        return `<div class="lt ${i===lv?'cur':''}"><b>L${i}</b> ${txt}</div>`;
+      }).join("");
+      return `<div class="lanecol" style="border-left-color:${col}">
+        <div class="ln"><span class="dot" style="background:${col}"></span>${name} ${fatCost(bk.skill)}</div>
+        <div class="lsk">${bk.skill} · now L${lv}${L?'':' · base (pick a lane below)'}</div>
+        ${ladder}</div>`;
+    }).join("");
+    return `<div class="skillpair">${cols}</div>`;
+  }).join("");
+
+
+  // pickers — one PAIR per category (mandatory; no mixing; switch only at L4)
+  pickers.innerHTML = CATS.map(cat=>{
+    const prs = pairsFor(cat); const cur = cs().pairs[cat]; const editable = pairEditable(cat); const lv = cs().levels[cat];
+    const items = prs.map((pr,idx)=>{
+      const sel = cur===idx;
+      const cols = pr.map(l=>{
+        const tiers=[2,3,4,5].map(L=>`<div class="lt ${cs().levels[cat]===L?'cur':''}"><b>L${L}</b> ${l.tiers['L'+L]||'—'}</div>`).join("");
+        return `<div class="lanecol" style="border-left-color:${COLOR[l.colorClass]}">
+          <div class="ln"><span class="dot" style="background:${COLOR[l.colorClass]}"></span>${l.lane}</div>
+          <div class="lsk">${l.skill}</div>
+          ${tiers}</div>`;
+      }).join("");
+      return `<div class="pick-item ${sel?'sel':''}" data-pair="${cat}|${idx}" style="${(!editable&&!sel)?'opacity:.4':''}">
+        <div class="box">${sel?'✓':''}</div>
+        <div class="paircols">${cols}</div></div>`;
+    }).join("");
+    const note = editable ? (lv<2 ? `<span class="muted" style="font-weight:400">choose your pair</span>`
+                                  : `<span style="color:var(--accent);font-weight:700">L4 — switch allowed</span>`)
+                          : `<span class="muted" style="font-weight:400">🔒 locked · switch at L4</span>`;
+    return `<details><summary><span style="color:${CATCOLOR[cat]}">●</span> ${cat} pair — ${note}</summary>
+      <div class="pick">${items}</div></details>`;
+  }).join("");
+}
+
+function laneMatchesBase(l, bk){ return !!l && l.colorClass===colorOf(bk.color) && l.skill.indexOf(bk.skill)>=0; }
+
+function laneKey(l){ return l.category+"::"+l.lane; }
+function findLane(k){ return cls().lanes.find(l=>laneKey(l)===k); }
+function baseEffectFor(lane){ // the lane's L1 effect = its base-kit skill's effect
+  const bk = cls().baseKit.find(k=> lane.skill.indexOf(k.skill) >= 0);
+  return bk ? bk.effect : null;
+}
+function colorOf(label){ // base-kit color cell is like "🔴R" -> map letter
+  const m = {R:"red",O:"orange",G:"green",B:"blue",Y:"yellow",P:"purple"};
+  const letter = (label.match(/[ROGBYP]/)||[])[0]; return m[letter]||"red";
+}
+
+function fatCost(skill){ const cb=(cs().fatigue&&cs().fatigue[skill])||[]; if(!cb.length) return '';
+  const dots=cb.map(cc=>`<span class="dot" style="background:${COLOR[cc]};width:11px;height:11px;margin-right:2px"></span>`).join('');
+  return `<span class="fcost" title="Burnout: +${cb.length} cube(s) of these colors to cast">🔥${dots}</span>`; }
+
+function renderCombat(){
+  const s = cs();
+  if(s.stealth===undefined) s.stealth=0;
+  if(s.bleed===undefined) s.bleed=0;
+  if(!s.statuses) s.statuses={Malware:0};
+  const mx = statVal("Health");
+  // Store WOUNDS directly (not remaining HP), so leveling Health raises the max/ceiling without adding wounds.
+  if(s.wnd===undefined) s.wnd = (s.hp!==undefined) ? Math.max(0, mx-s.hp)          // migrate from remaining-HP model
+                              : (s.wounds!==undefined) ? Math.max(0, s.wounds)     // migrate from original wounds model
+                              : 0;
+  const wnd = Math.max(0, s.wnd);   // Damage taken (count up; may exceed max on overkill)
+  const downed = mx>0 && wnd>=mx;
+  const pct = mx ? Math.min(100, Math.max(0, wnd/mx*100)) : 0;
+  const col = pct<50 ? "var(--green)" : pct<85 ? "var(--orange)" : "var(--red)";
+  const chips = Object.keys(s.statuses).map(n=>
+    `<div class="chip"><span class="cn">${n}</span>
+       <button class="cbtn" data-stdec="${n}">–</button><span class="cv">${s.statuses[n]}</span>
+       <button class="cbtn" data-stinc="${n}">+</button><button class="cx" data-stx="${n}">×</button></div>`).join("");
+  const fcubes = s.fatigue||{};
+  const ftot = Object.values(fcubes).reduce((a,b)=>a+((b&&b.length)||0),0);
+  const FCOLS = ["red","orange","green","blue","yellow","purple"];
+  const fswatches = FCOLS.map(cn=>`<button class="fsw ${fatColor===cn?'on':''}" data-fcol="${cn}" style="background:${COLOR[cn]}" title="${cn}"></button>`).join("");
+  const fskillrows = cls().baseKit.map(bk=>{ const cnm=colorOf(bk.color), cubes=fcubes[bk.skill]||[];
+    const dots = cubes.length?cubes.map((cc,ci)=>`<button class="fcube" data-frem="${bk.skill}|${ci}" title="remove cube" style="background:${COLOR[cc]}"></button>`).join(""):'<span class="muted" style="font-size:10px">none</span>';
+    return `<div class="frow"><span class="fnm"><span class="dot" style="background:${COLOR[cnm]}"></span>${bk.skill}</span><span class="fcubes">${dots}</span><button class="fadd" data-fadd="${bk.skill}">+</button></div>`; }).join("");
+  const fatiguePanel = `<details class="fatbox">
+      <summary>🔥 Burnout${ftot?` · <b style="color:var(--accent)">${ftot}</b>`:''} <span class="muted" style="font-weight:400">— expand to apply</span></summary>
+      <div style="padding:2px 12px 10px">
+        <div style="font-size:10.5px;color:var(--dim);margin-bottom:6px">each cube = +1 of its color to cast that skill · spread to all 6 before stacking · only Reboot clears all</div>
+        <div class="frowtop"><span class="muted" style="font-size:11px">add cube color →</span> ${fswatches} ${ftot?`<button class="frest" id="fRest">Reboot · clear all</button>`:''}</div>
+        ${fskillrows}
+      </div></details>`;
+  const avail = cs().earned - spent();
+  combat.innerHTML = `
+    <div class="stats" style="margin-bottom:8px">
+      <div class="stat cstat ${downed?'down':''}">
+        ${downed?'<span class="down-tag">DOWN</span>':''}
+        <div class="cval"><input class="cin" id="wIn" type="number" inputmode="numeric" value="${wnd}"><span class="sub2">/${mx}</span></div>
+        <div class="l">Damage</div>
+        <div class="ministep"><button data-w="-1" title="heal (wound −)">–</button><button data-w="1" title="take a hit (wound +)">+</button></div>
+        <div class="wbar"><div class="fill" style="width:${pct}%;background:${col}"></div></div>
+      </div>
+      <div class="stat cstat" title="−1 Trace per token (passive); wiped by a hit, being targeted, or a loud T4+ action">
+        <div class="cval"><input class="cin" id="stIn" type="number" inputmode="numeric" value="${s.stealth}"></div>
+        <div class="l">👻 Ghost</div>
+        <div class="ministep"><button data-st="-1">–</button><button data-st="1">+</button></div>
+      </div>
+      <div class="stat cstat" title="Self-Heat (Overclock fuel): at the start of each round take Damage = your Heat count (ignores Firewall). '+N per Heat' skills scale off this. Purge [you] or spend to remove.">
+        <div class="cval"><input class="cin" id="blIn" type="number" inputmode="numeric" value="${s.bleed}"></div>
+        <div class="l">🔥 Heat</div>
+        <div class="ministep"><button data-bl="-1">–</button><button data-bl="1">+</button></div>
+      </div>
+      <div class="stat cstat">
+        <div class="cval"><span class="cv2 ${avail<0?'neg':''}">${avail}</span></div>
+        <div class="l">Cred to spend</div>
+        <div class="ministep"><button data-xp="-1">–</button><button data-xp="1" title="right-click / long-press = +5">+</button></div>
+      </div>
+    </div>
+    <div class="statuses" style="margin-bottom:8px">${chips}<button class="addst" id="addStatus">+ status</button></div>
+    ${fatiguePanel}`;
+}
+
+// events
+document.addEventListener("click", e=>{
+  const t=e.target;
+  const coreEl = t.closest && t.closest('[data-setcore]');
+  if(coreEl){ const cat=coreEl.dataset.setcore;
+    const raw=prompt('Set '+D.stat[cat].label+' for '+cls().name+' (permanent — survives level-ups; enter the formula value to clear the bonus):', statVal(cat));
+    if(raw!=null && raw.trim()!==''){ const v=parseInt(raw,10);
+      if(!isNaN(v)){ if(!cs().bonus) cs().bonus={Health:0,Defense:0,Experience:0};
+        cs().bonus[cat]=Math.max(0,v)-statBase(cat); render(); } }   // store as an offset so it persists across level changes
+    return;
+  }
+  if(t.dataset.c){ state.active=t.dataset.c; render(); }
+  else if(t.dataset.up){ const c=t.dataset.up; if(cs().levels[c]<5){ cs().levels[c]++; render(); } }
+  else if(t.dataset.dn){ const c=t.dataset.dn; if(cs().levels[c]>1){ cs().levels[c]--; render(); } }
+  else if(t.closest("[data-pair]")){ const [cat,idx]=t.closest("[data-pair]").dataset.pair.split("|");
+    if(!pairEditable(cat)) return;                              // locked outside L1 / L4
+    const lv=cs().levels[cat];
+    if(cs().pairs[cat]===+idx && lv<2){ cs().pairs[cat]=null; }  // toggle off only before committing
+    else { cs().pairs[cat]=+idx; }
+    render(); }
+  else if(t.dataset.w!==undefined){ cs().wnd=Math.max(0,(cs().wnd||0)+(+t.dataset.w)); render(); }   // +1 = take a wound, −1 = heal; floored at 0, no ceiling (overkill allowed)
+  else if(t.dataset.st!==undefined){ cs().stealth=Math.max(0,(cs().stealth||0)+(+t.dataset.st)); render(); }
+  else if(t.dataset.bl!==undefined){ cs().bleed=Math.max(0,(cs().bleed||0)+(+t.dataset.bl)); render(); }
+  else if(t.dataset.xp!==undefined){ cs().earned=Math.max(0,(cs().earned||0)+(+t.dataset.xp)); render(); }
+  else if(t.dataset.fcol){ fatColor=t.dataset.fcol; render(); }
+  else if(t.dataset.fadd){ const sk=t.dataset.fadd; cs().fatigue[sk]=(cs().fatigue[sk]||[]).concat(fatColor); render(); }
+  else if(t.dataset.frem){ const [sk,ci]=t.dataset.frem.split("|"); const arr=cs().fatigue[sk]||[]; arr.splice(+ci,1); if(!arr.length) delete cs().fatigue[sk]; render(); }
+  else if(t.id==="fRest"){ if(confirm("Reboot — clear ALL Burnout? (costs your whole turn)")){ cs().fatigue={}; render(); } }
+  else if(t.dataset.stinc){ const n=t.dataset.stinc; cs().statuses[n]=(cs().statuses[n]||0)+1; render(); }
+  else if(t.dataset.stdec){ const n=t.dataset.stdec; cs().statuses[n]=Math.max(0,(cs().statuses[n]||0)-1); render(); }
+  else if(t.dataset.stx){ delete cs().statuses[t.dataset.stx]; render(); }
+  else if(t.id==="addStatus"){ const n=prompt("Status name (e.g. Malware, Heat, Charge, Flag):");
+    if(n && n.trim()){ cs().statuses[n.trim()]=cs().statuses[n.trim()]||0; render(); } }
+  // --- 🎲 bag draw controls ---
+  else if(t.dataset.bcolor){ bagColor=t.dataset.bcolor; render(); }
+  else if(t.dataset.bn){ const b=bagOf(); b.n=Math.max(1,Math.min(9,(b.n||3)+(+t.dataset.bn))); render(); }
+  else if(t.dataset.bdraw){ const b=bagOf(); const r=bagDraw(b); bagMsg="Drew: "+(r.drawn.join(" ")||"(none)")+(r.notes.length?" · "+r.notes.join(" · "):""); render(); }
+  else if(t.dataset.bdep){ const b=bagOf(); if(b.hand.length){ b.discard=b.discard.concat(b.hand); b.hand=[]; bagMsg="Depleted to discard."; } else bagMsg="Nothing in hand."; render(); }
+  else if(t.dataset.brst){ const b=bagOf(); if(b.discard.length||b.hand.length){ b.pile=b.pile.concat(b.hand); b.hand=[]; bagResetPile(b); bagMsg="Recompile — reshuffled (+1 Recompile; add a Burnout cube above)."; } else bagMsg="Discard empty."; render(); }
+  else if(t.dataset.brest){ const b=bagOf(); b.pile=b.pile.concat(b.discard,b.hand); b.discard=[]; b.hand=[]; const i=b.pile.indexOf(bagColor); if(i>=0) b.pile.splice(i,1); bagShuffle(b.pile); bagMsg="Reboot — reshuffled + culled 1 "+CUBENAME[bagColor]+" (clear Burnout in the panel above; Reboot does not heal)."; render(); }
+  else if(t.dataset.badd){ const b=bagOf(); b.pile.push(bagColor); bagShuffle(b.pile); bagMsg="Added 1 "+CUBENAME[bagColor]+" (level-up cube)."; render(); }
+  else if(t.dataset.bcull){ const b=bagOf(); let done=false; for(const p of [b.pile,b.discard,b.hand]){ const i=p.indexOf(bagColor); if(i>=0){ p.splice(i,1); done=true; break; } } bagMsg=done?("Culled 1 "+CUBENAME[bagColor]+"."):("No "+CUBENAME[bagColor]+" to cull."); render(); }
+  else if(t.dataset.bstress){ const b=bagOf(); b.pile.push("S"); bagShuffle(b.pile); bagMsg="Added 1 Lag cube."; render(); }
+  else if(t.dataset.bcorr){ const b=bagOf(); b.pile.push("C"); bagShuffle(b.pile); bagMsg="Added 1 Malware cube (spreads on draw)."; render(); }
+  else if(t.dataset.bcleanse){ const b=bagOf(); let done=false; for(const bad of ["C","S"]){ for(const p of [b.pile,b.discard,b.hand]){ const i=p.indexOf(bad); if(i>=0){ p.splice(i,1); bagMsg="Cleansed 1 "+CUBENAME[bad]+"."; done=true; break; } } if(done) break; } if(!done) bagMsg="Nothing to cleanse."; render(); }
+  else if(t.dataset.bnew){ if(confirm("Recompile "+state.active+"'s bag to 2-of-each?")){ const s=cs(); const n=(s.bag&&s.bag.n)||3; s.bag={pile:SKILLCUBES.flatMap(c=>[c,c]),discard:[],hand:[],resets:0,n:n}; bagMsg=""; render(); } }
+});
+document.addEventListener("change", e=>{ if(e.target.id==="wIn"){
+  cs().wnd=Math.max(0, parseInt(e.target.value,10)||0); render(); }
+  else if(e.target.id==="stIn"){ cs().stealth=Math.max(0, parseInt(e.target.value,10)||0); render(); }
+  else if(e.target.id==="blIn"){ cs().bleed=Math.max(0, parseInt(e.target.value,10)||0); render(); } });
+document.addEventListener("contextmenu", e=>{ if(e.target.dataset && e.target.dataset.xp!==undefined){
+  e.preventDefault(); cs().earned+=5; render(); } });   // right-click / long-press the Cred + = +5
+reset.onclick = ()=>{ if(confirm("Recompile "+state.active+"'s sheet?")){ delete state.perClass[state.active]; render(); } };
+
+render();
+</script>
+</body>
+</html>
